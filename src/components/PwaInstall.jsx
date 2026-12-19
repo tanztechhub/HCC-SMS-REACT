@@ -25,7 +25,8 @@ export default function PwaInstall() {
     if (!prompt) { setShowHelp(true); return }
     try { await prompt.prompt(); await prompt.userChoice } finally { setPrompt(null) }
   }
-  if (installed || (!prompt && !isIos)) return null
+  // The public alumni registry is for employers and the website embed, not app installs.
+  if (installed || (!prompt && !isIos) || /^\/(alumni|verify)(\/|$)/.test(location.pathname)) return null
   return <div className="hcc-pwa-install">
     {showHelp && <div className="hcc-pwa-help" role="dialog" aria-label="Install HCC SMS">
       <strong>Install HCC SMS</strong><p>In Safari, tap Share, then Add to Home Screen.</p>

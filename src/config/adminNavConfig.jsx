@@ -33,6 +33,7 @@ import {
   MdReceiptLong,
   MdDescription,
   MdRequestQuote,
+  MdVerified,
 } from "react-icons/md";
 import { SiDocsdotrs } from "react-icons/si";
 import { LuMessageSquareText } from "react-icons/lu";
@@ -99,6 +100,7 @@ export const ADMIN_NAV_SECTIONS = [
     section: "ADMIN MANAGEMENT",
     items: [
       { key: "alumni", name: "Alumni", icon: <FaGraduationCap />, path: "/admin-dashboard/alumni" },
+      { key: "alumniRegistry", name: "Alumni Registry", icon: <MdVerified />, path: "/admin-dashboard/alumni-registry" },
       { key: "adminManagement", name: "Administrators", icon: <MdAdminPanelSettings />, path: "/admin-dashboard/admin-management", seniorOnly: true },
       { key: "notifications", name: "Notifications", icon: <MdNotifications />, path: "/admin-dashboard/notifications" },
       { key: "serverSubscription", name: "Server Subscription", icon: <MdCardMembership />, path: "/admin-dashboard/server-subscription", seniorOnly: true },

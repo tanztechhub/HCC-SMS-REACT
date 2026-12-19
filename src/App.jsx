@@ -57,6 +57,12 @@ import Newsletter from "./adminPage/components/newsletter/Newsletter"
 import Trylist from "./adminPage/admins/Trylist"
 import ReceiptSharePage from "./publicPages/ReceiptSharePage"
 import DocumentSharePage from "./publicPages/DocumentSharePage"
+import RegistrySearch from "./registryPages/RegistrySearch"
+import AlumniPublicProfile from "./registryPages/AlumniPublicProfile"
+import VerifyCredential from "./registryPages/VerifyCredential"
+import AlumniPortalLogin from "./registryPages/AlumniPortalLogin"
+import AlumniPortal from "./registryPages/AlumniPortal"
+import AlumniRegistryAdmin from "./adminPage/alumni/AlumniRegistryAdmin"
 
 
 export default function App() {
@@ -72,6 +78,14 @@ export default function App() {
         {/* PUBLIC ROUTES (NO AUTH, NO SIDEBAR) */}
         <Route path="/receipt/:receiptNumber" element={<ReceiptSharePage />} />
         <Route path="/document/:type/:id" element={<DocumentSharePage />} />
+
+        {/* PUBLIC ALUMNI REGISTRY (embeddable on the HCC website with ?embed=1) */}
+        <Route path="/alumni" element={<RegistrySearch />} />
+        <Route path="/alumni/portal" element={<AlumniPortal />} />
+        <Route path="/alumni/portal/login" element={<AlumniPortalLogin />} />
+        <Route path="/alumni/:profileNumber" element={<AlumniPublicProfile />} />
+        <Route path="/verify" element={<VerifyCredential />} />
+        <Route path="/verify/:credentialId" element={<VerifyCredential />} />
 
         {/* DEFAULT ADMIN ROUTES (WITH SIDEBAR) */}
         <Route path="/admin-dash" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="dashboard"><DefaultLayout><Dashboard /></DefaultLayout></AdminProtection>} />
@@ -105,6 +119,7 @@ export default function App() {
         <Route path="/admin-dashboard/quotations" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="quotations"><DefaultLayout><Quotations /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/admin-management" element={<AdminProtection allowedRoles={["senior"]}><DefaultLayout><AdminManagement /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/alumni" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="alumni"><DefaultLayout><AlumniList /></DefaultLayout></AdminProtection>} />
+        <Route path="/admin-dashboard/alumni-registry" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="alumniRegistry"><DefaultLayout><AlumniRegistryAdmin /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/notifications" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="notifications"><DefaultLayout><FeedbackManagementPage /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/newsletter" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="newsletter"><DefaultLayout><Newsletter /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/forums" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="forums"><DefaultLayout><AdminForum /></DefaultLayout></AdminProtection>} />
