@@ -12,7 +12,7 @@ const formFrom = (profile) => ({
   about: profile.about || "",
   location: { town: profile.location?.town || "", county: profile.location?.county || "", country: profile.location?.country || "Kenya" },
   employment: { employer: profile.employment?.employer || "", jobTitle: profile.employment?.jobTitle || "", startedOn: toDateInput(profile.employment?.startedOn) },
-  visibility: { listed: profile.visibility?.listed !== false, showEmployment: profile.visibility?.showEmployment !== false, showLocation: profile.visibility?.showLocation !== false },
+  visibility: { listed: profile.visibility?.listed !== false, showEmployment: profile.visibility?.showEmployment !== false, showLocation: profile.visibility?.showLocation !== false, showContact: profile.visibility?.showContact === true },
 })
 
 export default function AlumniPortal() {
@@ -119,7 +119,7 @@ export default function AlumniPortal() {
           </section>
 
           <section className="hcc-reg-card hcc-reg-card-pad">
-            <h2 className="hcc-reg-section-title">Contact details <span style={{ fontWeight: 400, color: "#6b7482", fontSize: 12 }}>· private, shared with HCC only</span></h2>
+            <h2 className="hcc-reg-section-title">Contact details <span style={{ fontWeight: 400, color: "#6b7482", fontSize: 12 }}>· {form.visibility.showContact ? "shown on your public profile" : "private, shared with HCC only"}</span></h2>
             <div className="hcc-reg-form-grid">
               <label className="hcc-reg-field"><span>Email</span><input type="email" value={form.email} onChange={set(null, "email")} maxLength={120} /><p className="hcc-reg-hint">Also used to sign in.</p></label>
               <label className="hcc-reg-field"><span>Phone number</span><input type="tel" value={form.phoneNumber} onChange={set(null, "phoneNumber")} maxLength={30} /></label>
@@ -131,6 +131,7 @@ export default function AlumniPortal() {
             <label className="hcc-reg-toggle"><input type="checkbox" checked={form.visibility.listed} onChange={set("visibility", "listed")} /><span><strong>List me in the public directory</strong><span>When off, employers can still verify your certificate by its ID, but you won’t appear in searches.</span></span></label>
             <label className="hcc-reg-toggle"><input type="checkbox" checked={form.visibility.showEmployment} onChange={set("visibility", "showEmployment")} /><span><strong>Show my employer and job title</strong><span>Lets employers find you by role.</span></span></label>
             <label className="hcc-reg-toggle"><input type="checkbox" checked={form.visibility.showLocation} onChange={set("visibility", "showLocation")} /><span><strong>Show my town and county</strong><span>Needed to appear in location searches.</span></span></label>
+            <label className="hcc-reg-toggle"><input type="checkbox" checked={form.visibility.showContact} onChange={set("visibility", "showContact")} /><span><strong>Show my email and phone on my profile</strong><span>Lets employers contact you directly. They are never shown in search results.</span></span></label>
           </section>
 
           <div><button className="hcc-reg-btn" disabled={saving}><Save size={15} aria-hidden="true" />{saving ? "Saving…" : "Save changes"}</button></div>

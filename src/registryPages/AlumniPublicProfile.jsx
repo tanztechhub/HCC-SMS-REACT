@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Mail, Phone } from "lucide-react"
 import RegistryLayout, { Initials } from "./RegistryLayout"
 import CredentialCard from "./CredentialCard"
 import { registryApi, formatDate, locationLabel, registryLink } from "./registryApi"
@@ -38,9 +38,11 @@ export default function AlumniPublicProfile() {
               {profile.employment?.jobTitle && <div><dt>Job title</dt><dd>{profile.employment.jobTitle}</dd></div>}
               {profile.employment?.startedOn && <div><dt>In this role since</dt><dd>{formatDate(profile.employment.startedOn)}</dd></div>}
               {locationLabel(profile.location) && <div><dt>Location</dt><dd>{locationLabel(profile.location)}{profile.location.country && profile.location.country !== "Kenya" ? `, ${profile.location.country}` : ""}</dd></div>}
+              {profile.contact?.email && <div><dt>Email</dt><dd><a className="hcc-reg-link" style={{ fontSize: 13.5 }} href={`mailto:${profile.contact.email}`}><Mail size={13} aria-hidden="true" />{profile.contact.email}</a></dd></div>}
+              {profile.contact?.phoneNumber && <div><dt>Phone</dt><dd><a className="hcc-reg-link" style={{ fontSize: 13.5 }} href={`tel:${profile.contact.phoneNumber.replace(/\s/g, "")}`}><Phone size={13} aria-hidden="true" />{profile.contact.phoneNumber}</a></dd></div>}
               <div><dt>Registry number</dt><dd>{profile.profileNumber}</dd></div>
             </dl>
-            <p className="hcc-reg-hint">Employment and location are provided by the alumnus. Qualifications are issued and verified by HCC.</p>
+            <p className="hcc-reg-hint">Employment, location and contact details are provided by the alumnus. Qualifications are issued and verified by HCC.</p>
           </aside>
           <section className="hcc-reg-card">
             <h2 className="hcc-reg-section-title" style={{ padding: "18px 20px 12px", margin: 0 }}>Verified qualifications ({profile.qualifications.length})</h2>

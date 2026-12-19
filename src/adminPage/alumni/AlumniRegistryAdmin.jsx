@@ -254,7 +254,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
       admissionNumbers: (data.admissionNumbers || []).join(", "), about: data.about || "",
       location: { town: data.location?.town || "", county: data.location?.county || "", country: data.location?.country || "Kenya" },
       employment: { employer: data.employment?.employer || "", jobTitle: data.employment?.jobTitle || "", startedOn: toDateInput(data.employment?.startedOn) },
-      visibility: { listed: data.visibility?.listed !== false, showEmployment: data.visibility?.showEmployment !== false, showLocation: data.visibility?.showLocation !== false },
+      visibility: { listed: data.visibility?.listed !== false, showEmployment: data.visibility?.showEmployment !== false, showLocation: data.visibility?.showLocation !== false, showContact: data.visibility?.showContact === true },
     })
   }).catch(err => { toast.error(err.message); onClose() }), [id, onClose])
 
@@ -422,6 +422,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
             <label className="hcc-reg-toggle" style={{ border: 0 }}><input type="checkbox" checked={form.visibility.listed} onChange={set("visibility", "listed")} /><span><strong>Listed in directory</strong></span></label>
             <label className="hcc-reg-toggle" style={{ border: 0 }}><input type="checkbox" checked={form.visibility.showEmployment} onChange={set("visibility", "showEmployment")} /><span><strong>Show employment</strong></span></label>
             <label className="hcc-reg-toggle" style={{ border: 0 }}><input type="checkbox" checked={form.visibility.showLocation} onChange={set("visibility", "showLocation")} /><span><strong>Show location</strong></span></label>
+            <label className="hcc-reg-toggle" style={{ border: 0 }}><input type="checkbox" checked={form.visibility.showContact} onChange={set("visibility", "showContact")} /><span><strong>Show contact details on profile</strong></span></label>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
             <button className="hcc-reg-btn">Save profile</button>

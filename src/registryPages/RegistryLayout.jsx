@@ -51,7 +51,7 @@ export default function RegistryLayout({ title, mode, children }) {
       {!embedded ? (
         <footer className="hcc-reg-footer">
           <p>© {new Date().getFullYear()} Hospitality Competence Center Africa. Qualification records are maintained and verified by HCC.</p>
-          <p>Contact details of alumni are never published.</p>
+          <p>Alumni contact details are shown only when the alumnus chooses to share them.</p>
         </footer>
       ) : (
         <p className="hcc-reg-embed-credit">
