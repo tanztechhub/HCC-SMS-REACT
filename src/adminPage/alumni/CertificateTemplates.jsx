@@ -95,7 +95,6 @@ export default function CertificateTemplates({ mode }) {
       <p className="hcc-reg-hint" style={{ fontSize: 13, marginBottom: 14, maxWidth: 760 }}>
         Upload a certificate design once (a PNG or JPG of the blank certificate) and place the name, qualification, dates and QR code on it.
         Every verified qualification it covers then gets a downloadable PDF certificate on its verify page, generated on demand, so no per-person files need uploading.
-        A certificate uploaded on an individual qualification still takes priority.
         {mode === "demo" && " Demo mode keeps its own designs, separate from the live registry."}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>

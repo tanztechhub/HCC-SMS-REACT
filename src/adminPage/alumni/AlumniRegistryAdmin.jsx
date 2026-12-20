@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Upload, FileText, Trash2, KeyRound, Copy, ExternalLink, Code2, Pencil, DatabaseZap, Award } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Code2, Pencil, DatabaseZap, Award } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
 import { registryApi, formatDate, toDateInput, locationLabel, openInNewTab } from "../../registryPages/registryApi"
 import CertificateTemplates from "./CertificateTemplates"
@@ -103,7 +103,7 @@ export default function AlumniRegistryAdmin() {
         {overview && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 16 }}>
             {[["Alumni profiles", overview.profiles], ["Visible on public registry", overview.listed], ["Accounts activated", overview.claimed],
-              ["Verified qualifications", overview.credentials.verified], ["Awaiting verification", overview.credentials.pending], ["Certificates attached", overview.certificates]]
+              ["Verified qualifications", overview.credentials.verified], ["Awaiting verification", overview.credentials.pending], ["Certificates available", overview.certificates]]
               .map(([label, value]) => (
                 <div key={label} className="hcc-reg-card" style={{ padding: "14px 16px" }}>
                   <p className="hcc-reg-hint" style={{ fontWeight: 600 }}>{label}</p>
@@ -296,17 +296,6 @@ function ProfileDrawer({ id, onClose, onChanged }) {
     if (reason?.trim()) act(() => registryApi.post(`/admin/credentials/${credential._id}/revoke`, { reason }, "admin"))
   }
 
-  const uploadCertificate = (credential, file) => {
-    if (!file) return
-    const data = new FormData()
-    data.append("certificate", file)
-    act(() => registryApi.upload(`/admin/credentials/${credential._id}/certificate`, data))
-  }
-
-  const viewCertificate = async (credential) => {
-    try { window.open(await registryApi.adminFile(`/admin/credentials/${credential._id}/certificate`), "_blank", "noopener") } catch (err) { toast.error(err.message) }
-  }
-
   // Drawn from the matching certificate design; unverified ones come back watermarked.
   const viewGenerated = (credential) => openInNewTab(() => registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`))
     .catch(err => toast.error(err.message))
@@ -372,15 +361,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
                   completedOn: toDateInput(credential.completedOn), awardedOn: toDateInput(credential.awardedOn),
                   exams: credential.exams?.length ? credential.exams.map(exam => ({ name: exam.name || "", date: toDateInput(exam.date), result: exam.result || "" })) : [{ name: "", date: "", result: "" }],
                 })}><Pencil size={14} />Edit</button>
-                <label className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }}>
-                  <Upload size={14} />{credential.certificate?.storedName ? "Replace certificate" : "Upload certificate"}
-                  <input type="file" accept="application/pdf,image/jpeg,image/png" hidden onChange={event => { uploadCertificate(credential, event.target.files[0]); event.target.value = "" }} />
-                </label>
-                {credential.certificate?.storedName && <>
-                  <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewCertificate(credential)}><FileText size={14} />View file</button>
-                  <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => window.confirm("Remove the attached certificate file?") && act(() => registryApi.del(`/admin/credentials/${credential._id}/certificate`, "admin"))}><X size={14} />Remove file</button>
-                </>}
-                {!credential.certificate?.storedName && <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewGenerated(credential)}><Award size={14} />Generated certificate</button>}
+                <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewGenerated(credential)}><Award size={14} />Certificate</button>
                 <a className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} href={`/verify/${credential.credentialId}`} target="_blank" rel="noreferrer"><ExternalLink size={14} />Verify page</a>
                 <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32, color: "#b91c1c" }} onClick={() => window.confirm(`Delete ${credential.credentialId}? It will stop verifying. Revoking is usually better.`) && act(() => registryApi.del(`/admin/credentials/${credential._id}`, "admin"))}><Trash2 size={14} /></button>
               </div>
