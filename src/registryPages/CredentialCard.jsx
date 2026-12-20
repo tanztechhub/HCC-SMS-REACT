@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { ExternalLink, FileText } from "lucide-react"
 import { StatusBadge } from "./RegistryLayout"
-import { REGISTRY_URL, formatDate, registryLink } from "./registryApi"
+import { REGISTRY_URL, formatDate } from "./registryApi"
 
 // One qualification with its exams. Used on public profiles and in the alumni portal.
 export default function CredentialCard({ credential }) {
@@ -27,7 +27,7 @@ export default function CredentialCard({ credential }) {
       <div className="hcc-reg-meta">
         {credential.awardedOn && <span>Awarded {formatDate(credential.awardedOn)}</span>}
         {credential.status === "verified" && (
-          <Link className="hcc-reg-link" to={registryLink(`/verify/${credential.credentialId}`)}>
+          <Link className="hcc-reg-link" to={`/verify/${credential.credentialId}`}>
             <ExternalLink size={13} aria-hidden="true" />Verification page
           </Link>
         )}

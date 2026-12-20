@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react"
 import RegistryLayout, { Initials } from "./RegistryLayout"
-import { registryApi, formatDate, locationLabel, registryLink } from "./registryApi"
+import { registryApi, formatDate, locationLabel } from "./registryApi"
 
 const FILTER_KEYS = ["q", "qualification", "county", "town"]
 
@@ -34,14 +34,13 @@ export default function RegistrySearch() {
     const query = new URLSearchParams()
     FILTER_KEYS.forEach(key => next[key]?.trim() && query.set(key, next[key].trim()))
     if (nextPage > 1) query.set("page", nextPage)
-    if (params.get("embed")) query.set("embed", params.get("embed"))
     setParams(query)
   }
 
   const submit = (event) => {
     event.preventDefault()
     // A credential ID typed into the name box goes straight to verification.
-    if (/^HCC-\d{4}-[A-Z0-9]{6}$/i.test(form.q.trim())) return navigate(registryLink(`/verify/${form.q.trim().toUpperCase()}`))
+    if (/^HCC-\d{4}-[A-Z0-9]{6}$/i.test(form.q.trim())) return navigate(`/verify/${form.q.trim().toUpperCase()}`)
     applyFilters(form)
   }
 
@@ -66,7 +65,7 @@ export default function RegistrySearch() {
         <div className="hcc-reg-verify-mini">
           <p className="hcc-reg-eyebrow" style={{ marginBottom: 4 }}>Have a certificate?</p>
           <p>Enter the credential ID printed on it to confirm it is genuine.</p>
-          <form onSubmit={(event) => { event.preventDefault(); credentialId.trim() && navigate(registryLink(`/verify/${credentialId.trim().toUpperCase()}`)) }}>
+          <form onSubmit={(event) => { event.preventDefault(); credentialId.trim() && navigate(`/verify/${credentialId.trim().toUpperCase()}`) }}>
             <input value={credentialId} onChange={event => setCredentialId(event.target.value)} placeholder="HCC-2025-XXXXXX" aria-label="Credential ID" />
             <button className="hcc-reg-btn" type="submit"><ShieldCheck size={15} aria-hidden="true" />Verify</button>
           </form>
@@ -119,7 +118,7 @@ export default function RegistrySearch() {
       {results?.data.length > 0 && (
         <div className="hcc-reg-grid">
           {results.data.map(person => (
-            <Link key={person.profileNumber} to={registryLink(`/alumni/${person.profileNumber}`)} className="hcc-reg-card hcc-reg-person">
+            <Link key={person.profileNumber} to={`/alumni/${person.profileNumber}`} className="hcc-reg-card hcc-reg-person">
               <div className="hcc-reg-person-head">
                 <Initials firstName={person.firstName} lastName={person.lastName} />
                 <div style={{ minWidth: 0 }}>

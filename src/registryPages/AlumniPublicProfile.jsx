@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom"
 import { ArrowLeft, Mail, Phone } from "lucide-react"
 import RegistryLayout, { Initials } from "./RegistryLayout"
 import CredentialCard from "./CredentialCard"
-import { registryApi, formatDate, locationLabel, registryLink } from "./registryApi"
+import { registryApi, formatDate, locationLabel } from "./registryApi"
 
 export default function AlumniPublicProfile() {
   const { profileNumber } = useParams()
@@ -21,7 +21,7 @@ export default function AlumniPublicProfile() {
 
   return (
     <RegistryLayout title={name || "Alumni profile"} mode={mode}>
-      <Link to={registryLink("/alumni")} className="hcc-reg-back"><ArrowLeft size={14} aria-hidden="true" />Back to search</Link>
+      <Link to={"/alumni"} className="hcc-reg-back"><ArrowLeft size={14} aria-hidden="true" />Back to search</Link>
       {error && <div className="hcc-reg-card hcc-reg-empty"><strong>Profile not available</strong>{error}</div>}
       {!profile && !error && <div className="hcc-reg-loading"><span className="hcc-reg-spinner" aria-label="Loading" /></div>}
       {profile && (

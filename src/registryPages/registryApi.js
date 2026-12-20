@@ -57,11 +57,6 @@ export const formatDate = (value) => value
 
 export const toDateInput = (value) => value ? new Date(value).toISOString().slice(0, 10) : ""
 
-export const isEmbedded = () => new URLSearchParams(window.location.search).get("embed") === "1"
-
-// Keeps the ?embed=1 flag on links so navigation inside the website's iframe stays chrome-free.
-export const registryLink = (path) => isEmbedded() ? `${path}${path.includes("?") ? "&" : "?"}embed=1` : path
-
 export const locationLabel = (location) => location ? [location.town, location.county].filter(Boolean).join(", ") : ""
 
 // Opens a blank tab first (so popup blockers allow it), then points it at the loaded file.

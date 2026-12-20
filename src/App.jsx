@@ -79,7 +79,7 @@ export default function App() {
         <Route path="/receipt/:receiptNumber" element={<ReceiptSharePage />} />
         <Route path="/document/:type/:id" element={<DocumentSharePage />} />
 
-        {/* PUBLIC ALUMNI REGISTRY (embeddable on the HCC website with ?embed=1) */}
+        {/* PUBLIC ALUMNI REGISTRY */}
         <Route path="/alumni" element={<RegistrySearch />} />
         <Route path="/alumni/portal" element={<AlumniPortal />} />
         <Route path="/alumni/portal/login" element={<AlumniPortalLogin />} />

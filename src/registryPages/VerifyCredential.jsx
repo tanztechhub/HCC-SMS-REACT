@@ -4,7 +4,7 @@ import QRCode from "qrcode"
 import { ShieldCheck, ShieldAlert, Clock, Printer, Copy, FileText, UserRound } from "lucide-react"
 import { toast } from "react-hot-toast"
 import RegistryLayout from "./RegistryLayout"
-import { REGISTRY_URL, registryApi, formatDate, registryLink } from "./registryApi"
+import { REGISTRY_URL, registryApi, formatDate } from "./registryApi"
 
 const STATUS = {
   verified: { icon: ShieldCheck, title: "Verified HCC credential", text: "This qualification was awarded by Hospitality Competence Center Africa and is valid." },
@@ -45,7 +45,7 @@ export default function VerifyCredential() {
   const submit = (event) => {
     event.preventDefault()
     const id = input.trim().toUpperCase()
-    if (id) navigate(registryLink(`/verify/${id}`))
+    if (id) navigate(`/verify/${id}`)
   }
 
   const copyLink = async () => {
@@ -121,7 +121,7 @@ export default function VerifyCredential() {
                 <a className="hcc-reg-btn" href={`${REGISTRY_URL}/verify/${credential.credentialId}/certificate`} target="_blank" rel="noreferrer"><FileText size={15} aria-hidden="true" />View certificate</a>
               )}
               {result.holder.profileNumber && credential.status === "verified" && (
-                <Link className="hcc-reg-btn is-ghost" to={registryLink(`/alumni/${result.holder.profileNumber}`)}><UserRound size={15} aria-hidden="true" />Alumni profile</Link>
+                <Link className="hcc-reg-btn is-ghost" to={`/alumni/${result.holder.profileNumber}`}><UserRound size={15} aria-hidden="true" />Alumni profile</Link>
               )}
               <button className="hcc-reg-btn is-ghost" type="button" onClick={copyLink}><Copy size={15} aria-hidden="true" />Copy link</button>
               <button className="hcc-reg-btn is-ghost" type="button" onClick={() => window.print()}><Printer size={15} aria-hidden="true" />Print</button>

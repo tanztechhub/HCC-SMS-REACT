@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Code2, Pencil, DatabaseZap, Award } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, DatabaseZap, Award } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
 import { registryApi, formatDate, toDateInput, locationLabel, openInNewTab } from "../../registryPages/registryApi"
 import CertificateTemplates from "./CertificateTemplates"
@@ -22,7 +22,6 @@ export default function AlumniRegistryAdmin() {
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
-  const [showEmbed, setShowEmbed] = useState(false)
   const [showTemplates, setShowTemplates] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -57,17 +56,6 @@ export default function AlumniRegistryAdmin() {
     }
   }
 
-  const siteUrl = overview?.siteUrl || window.location.origin
-  const embedSnippet = `<iframe id="hcc-alumni-registry" src="${siteUrl}/alumni?embed=1" title="HCC Alumni Registry" style="width:100%;min-height:900px;border:0" loading="lazy"></iframe>
-<script>
-  window.addEventListener("message", function (e) {
-    if (e.origin === "${siteUrl}" && e.data && e.data.type === "hcc-registry-height") {
-      document.getElementById("hcc-alumni-registry").style.height = e.data.height + "px";
-    }
-  });
-</script>`
-  const buttonSnippet = `<a href="${siteUrl}/alumni" style="display:inline-block;padding:12px 20px;background:#cc4400;color:#fff;font-weight:600;text-decoration:none">Find &amp; verify HCC alumni</a>`
-
   return (
     <div className="hcc-reg" style={{ minHeight: "auto" }}>
       <div style={{ padding: "28px 28px 48px", width: "100%" }}>
@@ -79,7 +67,6 @@ export default function AlumniRegistryAdmin() {
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="hcc-reg-btn is-ghost" href="/alumni" target="_blank" rel="noreferrer"><ExternalLink size={15} />Open public registry</a>
-            <button className="hcc-reg-btn is-ghost" onClick={() => setShowEmbed(value => !value)}><Code2 size={15} />Website embed</button>
             <button className={`hcc-reg-btn ${showTemplates ? "" : "is-ghost"}`} onClick={() => setShowTemplates(value => !value)}><Award size={15} />Certificate designs</button>
             {overview?.mode === "demo" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/demo/reset", "Replace all demo alumni with a fresh set of sample data? Changes made during demos will be lost.")}><RefreshCw size={15} />Reset demo data</button>}
             {overview?.mode === "live" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/sync", "Import graduated students from the Alumni records? Existing registry profiles are kept; new qualifications are added as awaiting verification.")}><DatabaseZap size={15} />Import from alumni records</button>}
@@ -111,23 +98,6 @@ export default function AlumniRegistryAdmin() {
                 </div>
               ))}
           </div>
-        )}
-
-        {showEmbed && (
-          <section className="hcc-reg-card hcc-reg-card-pad" style={{ marginBottom: 16 }}>
-            <h2 className="hcc-reg-section-title">Add the registry to HCC’s website</h2>
-            <p className="hcc-reg-hint" style={{ fontSize: 13, marginBottom: 12 }}>Send either snippet to whoever manages the HCC website. The embed shows the full search and verification inside any page; the button links to the hosted registry.</p>
-            <div className="hcc-reg-form-grid">
-              {[["Embedded registry", embedSnippet], ["Link button", buttonSnippet]].map(([label, snippet]) => (
-                <div key={label} className="hcc-reg-field">
-                  <span>{label}</span>
-                  <textarea readOnly value={snippet} rows={label === "Link button" ? 4 : 9} style={{ fontFamily: "ui-monospace, monospace", fontSize: 11.5 }} onFocus={event => event.target.select()} />
-                  <div><button type="button" className="hcc-reg-btn is-ghost" onClick={() => copy(snippet, label)}><Copy size={14} />Copy</button></div>
-                </div>
-              ))}
-            </div>
-            <p className="hcc-reg-hint" style={{ marginTop: 12 }}>Direct links: <strong>{siteUrl}/alumni</strong> (search) · <strong>{siteUrl}/verify</strong> (verify a certificate) · <strong>{siteUrl}/alumni/portal</strong> (alumni login)</p>
-          </section>
         )}
 
         {showTemplates && <CertificateTemplates mode={overview?.mode} />}

@@ -25,7 +25,7 @@ export default function PwaInstall() {
     if (!prompt) { setShowHelp(true); return }
     try { await prompt.prompt(); await prompt.userChoice } finally { setPrompt(null) }
   }
-  // The public alumni registry is for employers and the website embed, not app installs.
+  // The public alumni registry is for employers, not app installs.
   if (installed || (!prompt && !isIos) || /^\/(alumni|verify)(\/|$)/.test(location.pathname)) return null
   return <div className="hcc-pwa-install">
     {showHelp && <div className="hcc-pwa-help" role="dialog" aria-label="Install HCC SMS">
