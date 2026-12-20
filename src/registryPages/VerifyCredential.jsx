@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import QRCode from "qrcode"
-import { ShieldCheck, ShieldAlert, Clock, Printer, Copy, FileText, UserRound } from "lucide-react"
+import { ShieldCheck, ShieldAlert, Clock, Printer, Copy, UserRound } from "lucide-react"
 import { toast } from "react-hot-toast"
 import RegistryLayout from "./RegistryLayout"
-import { REGISTRY_URL, registryApi, formatDate } from "./registryApi"
+import { registryApi, formatDate } from "./registryApi"
+import CertificatePreview from "./CertificatePreview"
 
 const STATUS = {
   verified: { icon: ShieldCheck, title: "Verified HCC credential", text: "This qualification was awarded by Hospitality Competence Center Africa and is valid." },
@@ -116,10 +117,12 @@ export default function VerifyCredential() {
                 </div>
               )}
             </div>
+            {credential.status === "verified" && credential.hasCertificate && (
+              <div className="hcc-reg-verify-certificate">
+                <CertificatePreview credentialId={credential.credentialId} title={`${credential.qualification} · ${holderName}`} width={420} />
+              </div>
+            )}
             <div className="hcc-reg-actions">
-              {credential.status === "verified" && credential.hasCertificate && (
-                <a className="hcc-reg-btn" href={`${REGISTRY_URL}/verify/${credential.credentialId}/certificate`} target="_blank" rel="noreferrer"><FileText size={15} aria-hidden="true" />View certificate</a>
-              )}
               {result.holder.profileNumber && credential.status === "verified" && (
                 <Link className="hcc-reg-btn is-ghost" to={`/alumni/${result.holder.profileNumber}`}><UserRound size={15} aria-hidden="true" />Alumni profile</Link>
               )}

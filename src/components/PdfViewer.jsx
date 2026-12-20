@@ -105,7 +105,8 @@ export function PdfPreview({ source, onClick, label = "Open PDF" }) {
 }
 
 // Full-screen viewer with zoom and download.
-export default function PdfViewer({ source, title = "Document", fileName = "document.pdf", onClose }) {
+// allowDownload={false} hides the Download button (public registry pages).
+export default function PdfViewer({ source, title = "Document", fileName = "document.pdf", allowDownload = true, onClose }) {
   const areaRef = useRef(null)
   const pagesRef = useRef(null)
   const areaWidth = useWidth(areaRef)
@@ -151,7 +152,7 @@ export default function PdfViewer({ source, title = "Document", fileName = "docu
         <button type="button" style={toolButton} aria-label="Zoom out" onClick={() => setZoom(value => Math.max(0.5, +(value - 0.25).toFixed(2)))}><ZoomOut size={16} /></button>
         <span style={{ fontSize: 12, minWidth: 42, textAlign: "center" }}>{Math.round(zoom * 100)}%</span>
         <button type="button" style={toolButton} aria-label="Zoom in" onClick={() => setZoom(value => Math.min(3, +(value + 0.25).toFixed(2)))}><ZoomIn size={16} /></button>
-        <button type="button" style={{ ...toolButton, background: "#cc4400", borderColor: "#cc4400" }} onClick={() => saveFile(source, fileName)}><Download size={16} />Download</button>
+        {allowDownload && <button type="button" style={{ ...toolButton, background: "#cc4400", borderColor: "#cc4400" }} onClick={() => saveFile(source, fileName)}><Download size={16} />Download</button>}
         <button type="button" style={toolButton} aria-label="Close" onClick={onClose}><X size={18} /></button>
       </div>
       <div ref={areaRef} style={{ flex: 1, overflow: "auto", padding: 16 }}>

@@ -1,12 +1,16 @@
 import { Link } from "react-router-dom"
-import { ExternalLink, FileText } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { StatusBadge } from "./RegistryLayout"
-import { REGISTRY_URL, formatDate } from "./registryApi"
+import { formatDate } from "./registryApi"
+import CertificatePreview from "./CertificatePreview"
 
-// One qualification with its exams. Used on public profiles and in the alumni portal.
-export default function CredentialCard({ credential }) {
+// One qualification with its exams and certificate. Used on public profiles and in the
+// alumni portal (allowDownload: the alumnus may download their own certificate).
+export default function CredentialCard({ credential, allowDownload = false }) {
+  const showCertificate = credential.status === "verified" && credential.hasCertificate
   return (
-    <article className="hcc-reg-credential">
+    <article className={`hcc-reg-credential ${showCertificate ? "hcc-reg-credential-split" : ""}`}>
+      <div className="hcc-reg-credential-main">
       <div className="hcc-reg-credential-head">
         <div>
           <h3>{credential.qualification}</h3>
@@ -31,12 +35,9 @@ export default function CredentialCard({ credential }) {
             <ExternalLink size={13} aria-hidden="true" />Verification page
           </Link>
         )}
-        {credential.status === "verified" && credential.hasCertificate && (
-          <a className="hcc-reg-link" href={`${REGISTRY_URL}/verify/${credential.credentialId}/certificate`} target="_blank" rel="noreferrer">
-            <FileText size={13} aria-hidden="true" />View certificate
-          </a>
-        )}
       </div>
+      </div>
+      {showCertificate && <CertificatePreview credentialId={credential.credentialId} title={credential.qualification} allowDownload={allowDownload} />}
     </article>
   )
 }

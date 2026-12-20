@@ -141,7 +141,7 @@ export default function AlumniPortal() {
           <section className="hcc-reg-card">
             <h2 className="hcc-reg-section-title" style={{ padding: "18px 20px 12px", margin: 0 }}>My qualifications</h2>
             {profile.qualifications.length === 0 && <p className="hcc-reg-hint" style={{ padding: 20 }}>HCC has not added any qualifications to your profile yet.</p>}
-            {profile.qualifications.map(credential => <CredentialCard key={credential.credentialId} credential={credential} />)}
+            {profile.qualifications.map(credential => <CredentialCard key={credential.credentialId} credential={credential} allowDownload />)}
             <p className="hcc-reg-hint" style={{ padding: "0 20px 18px" }}><Lock size={11} aria-hidden="true" style={{ display: "inline", marginRight: 4 }} />Qualifications are managed by HCC. Contact the HCC office if something is wrong.</p>
           </section>
           <form className="hcc-reg-card hcc-reg-card-pad hcc-reg-form" onSubmit={changePassword}>
