@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Award, Clock, Download, BookOpen, FileText } from "lucide-react";
+import { Award, Clock, Download, BookOpen, FileText, ShieldCheck } from "lucide-react";
+import { REGISTRY_URL, formatDate } from "../registryPages/registryApi";
 import StudentQuizzes from "./components/StudentQuizzes";
 import AssignedExamsWidget from "./components/AssignedExamsWidget";
 
@@ -12,6 +13,8 @@ export default function StudentExams() {
   const [totalAverage, setTotalAverage] = useState(0);
   const [totalCourseWeight, setTotalCourseWeight] = useState(0);
   const [passMark, setPassMark] = useState(0);
+  // Issued automatically once every exam has a passing result.
+  const [certificate, setCertificate] = useState(null);
 
   useEffect(() => {
     fetchStudentData();
@@ -57,6 +60,14 @@ export default function StudentExams() {
       } else {
         throw new Error("Failed to fetch student data");
       }
+
+      // The certificate is optional: the page still works if this call fails.
+      fetch(`${API_URL}/students/${encodeURIComponent(userData.admissionNumber)}/certificate`, {
+        headers: { Authorization: `Bearer ${userData.token}` }
+      })
+        .then(response => response.json())
+        .then(result => setCertificate(result.success ? result.data : null))
+        .catch(() => setCertificate(null));
 
       // Fetch assigned exams
       const assignedResponse = await fetch(
@@ -255,7 +266,41 @@ export default function StudentExams() {
 
           {/* Certificate Section */}
           <div className="lg:col-span-1">
-            {student.isCertificateReady ? (
+            {certificate ? (
+              <div className="bg-white rounded-lg shadow-lg border-2 border-orange-600 overflow-hidden">
+                <div className="bg-orange-600 text-white p-4 flex items-center">
+                  <Award className="mr-2" />
+                  <h2 className="text-xl font-bold">Certificate</h2>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="border-2 border-orange-600 rounded-lg p-5 bg-orange-50 text-center">
+                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-orange-600" />
+                    <p className="text-gray-700">Congratulations, {student.firstName}! Your certificate for</p>
+                    <p className="font-bold text-orange-700 my-2">{certificate.qualification}</p>
+                    <p className="text-gray-700">has been issued.</p>
+                    <p className="text-xs text-gray-500 mt-3">Credential ID</p>
+                    <p className="font-mono font-semibold">{certificate.credentialId}</p>
+                    <p className="text-xs text-gray-500 mt-1">Awarded {formatDate(certificate.awardedOn)}</p>
+                  </div>
+                  {certificate.hasCertificate ? (
+                    <a href={`${REGISTRY_URL}/verify/${certificate.credentialId}/certificate?download=1`}
+                      className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-full flex items-center justify-center">
+                      <Download className="mr-2 h-5 w-5" />
+                      Download certificate (PDF)
+                    </a>
+                  ) : (
+                    <p className="text-sm text-gray-600 text-center">Your certificate file is being prepared and will be available to download here shortly.</p>
+                  )}
+                  <a href={`/verify/${certificate.credentialId}`} target="_blank" rel="noreferrer"
+                    className="block text-center text-sm font-semibold text-orange-700 hover:underline">
+                    View the online verification page
+                  </a>
+                  <p className="text-xs text-gray-500 text-center">
+                    Employers can confirm your certificate by scanning its QR code or entering the credential ID at the verification page.
+                  </p>
+                </div>
+              </div>
+            ) : student.isCertificateReady ? (
               <div className="bg-white rounded-lg shadow-lg border-2 border-orange-600 overflow-hidden">
                 <div className="bg-orange-600 text-white p-4 flex items-center">
                   <Award className="mr-2" />

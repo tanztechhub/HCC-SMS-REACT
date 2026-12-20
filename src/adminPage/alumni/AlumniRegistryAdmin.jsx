@@ -113,6 +113,7 @@ export default function AlumniRegistryAdmin() {
               <option value="pending">With qualifications awaiting verification</option>
               <option value="unclaimed">Account not yet activated</option>
               <option value="hidden">Hidden from public directory</option>
+              <option value="students">Current students with a certificate (not yet graduated)</option>
             </select>
           </label>
         </div>
