@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ArrowLeft, Mail, Phone } from "lucide-react"
-import RegistryLayout, { Initials } from "./RegistryLayout"
+import RegistryLayout, { Avatar } from "./RegistryLayout"
 import CredentialCard from "./CredentialCard"
 import { registryApi, formatDate, locationLabel } from "./registryApi"
 
@@ -27,7 +27,7 @@ export default function AlumniPublicProfile() {
       {profile && (
         <div className="hcc-reg-profile">
           <aside className="hcc-reg-card hcc-reg-profile-side">
-            <Initials firstName={profile.firstName} lastName={profile.lastName} size="lg" />
+            <Avatar size="lg" />
             <div>
               <p className="hcc-reg-eyebrow" style={{ marginBottom: 4 }}>HCC alumnus</p>
               <h1>{name}</h1>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react"
-import RegistryLayout, { Initials } from "./RegistryLayout"
+import RegistryLayout, { Avatar } from "./RegistryLayout"
 import { registryApi, formatDate, locationLabel } from "./registryApi"
 
 const FILTER_KEYS = ["q", "qualification", "county", "town"]
@@ -120,7 +120,7 @@ export default function RegistrySearch() {
           {results.data.map(person => (
             <Link key={person.profileNumber} to={`/alumni/${person.profileNumber}`} className="hcc-reg-card hcc-reg-person">
               <div className="hcc-reg-person-head">
-                <Initials firstName={person.firstName} lastName={person.lastName} />
+                <Avatar />
                 <div style={{ minWidth: 0 }}>
                   <h3>{person.firstName} {person.lastName}</h3>
                   <p>{person.employment?.jobTitle || "HCC alumnus"}</p>

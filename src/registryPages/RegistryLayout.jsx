@@ -35,7 +35,6 @@ export default function RegistryLayout({ title, mode, children }) {
       <main className="hcc-reg-main">{children}</main>
       <footer className="hcc-reg-footer">
         <p>© {new Date().getFullYear()} Hospitality Competence Center Africa. Qualification records are maintained and verified by HCC.</p>
-        <p>Alumni contact details are shown only when the alumnus chooses to share them.</p>
       </footer>
     </div>
   )
@@ -46,6 +45,14 @@ export function StatusBadge({ status }) {
   return <span className={`hcc-reg-badge is-${status}`}>{status === "verified" && <ShieldCheck size={13} aria-hidden="true" />}{labels[status] || status}</span>
 }
 
-export function Initials({ firstName, lastName, size = "md" }) {
-  return <span className={`hcc-reg-avatar is-${size}`} aria-hidden="true">{`${firstName?.[0] || ""}${lastName?.[0] || ""}`.toUpperCase()}</span>
+// Generic profile-picture silhouette (head and shoulders) used for every alumnus.
+export function Avatar({ size = "md" }) {
+  return (
+    <span className={`hcc-reg-avatar is-${size}`} aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="100%" height="100%">
+        <circle cx="32" cy="24" r="12" fill="currentColor" />
+        <path d="M8 64c0-14 10.7-24 24-24s24 10 24 24z" fill="currentColor" />
+      </svg>
+    </span>
+  )
 }
