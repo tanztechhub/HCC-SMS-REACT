@@ -176,3 +176,7 @@
 .hcc-reg-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: #19202e80; }
 .hcc-reg.hcc-reg-modal { min-height: 0; display: block; width: 100%; max-height: calc(100dvh - 48px); overflow-y: auto; background: #fff; border-top: 4px solid var(--reg-accent); box-shadow: 0 20px 70px #0003; }
 @media (max-width: 640px) { .hcc-reg-overlay { padding: 8px; } .hcc-reg.hcc-reg-modal { max-height: calc(100dvh - 16px); } }
+
+/* Certificate design editor (admin) */
+@media (max-width: 1100px) { .hcc-reg-cert-editor { grid-template-columns: minmax(0, 1fr) !important; } }
+.hcc-reg-field input[type="checkbox"] { width: auto; min-height: 0; padding: 0; flex: none; box-shadow: none; accent-color: var(--reg-accent); }

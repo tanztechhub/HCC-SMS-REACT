@@ -36,11 +36,19 @@ export const registryApi = {
   del: (path, auth) => request(path, { method: "DELETE", auth }),
   upload: (path, formData) => request(path, { method: "POST", body: formData, auth: "admin", isForm: true }),
   // Admin preview of a certificate file (needs the auth header, so fetched as a blob).
-  adminFile: async (path) => {
-    const response = await fetch(`${REGISTRY_URL}${path}`, { headers: { Authorization: `Bearer ${getAdminToken()}` } })
-    if (!response.ok) throw new Error("Could not open the certificate file.")
-    return URL.createObjectURL(await response.blob())
-  },
+  adminFile: (path) => fetchBlob(path),
+  // POSTs JSON and returns the PDF the server renders (certificate design previews).
+  adminPdf: (path, body) => fetchBlob(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+}
+
+async function fetchBlob(path, { headers = {}, ...options } = {}) {
+  const response = await fetch(`${REGISTRY_URL}${path}`, { ...options, headers: { ...headers, Authorization: `Bearer ${getAdminToken()}` } })
+  if (!response.ok) {
+    let message = "Could not open the certificate file."
+    try { message = (await response.json()).message || message } catch { /* non-JSON error */ }
+    throw new Error(message)
+  }
+  return URL.createObjectURL(await response.blob())
 }
 
 export const formatDate = (value) => value
@@ -55,3 +63,16 @@ export const isEmbedded = () => new URLSearchParams(window.location.search).get(
 export const registryLink = (path) => isEmbedded() ? `${path}${path.includes("?") ? "&" : "?"}embed=1` : path
 
 export const locationLabel = (location) => location ? [location.town, location.county].filter(Boolean).join(", ") : ""
+
+// Opens a blank tab first (so popup blockers allow it), then points it at the loaded file.
+export const openInNewTab = async (load) => {
+  const tab = window.open("", "_blank")
+  try {
+    const url = await load()
+    if (tab) tab.location.href = url
+    else window.location.href = url
+  } catch (err) {
+    tab?.close()
+    throw err
+  }
+}

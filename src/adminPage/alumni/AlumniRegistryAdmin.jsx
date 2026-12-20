@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Upload, FileText, Trash2, KeyRound, Copy, ExternalLink, Code2, Pencil, DatabaseZap } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Upload, FileText, Trash2, KeyRound, Copy, ExternalLink, Code2, Pencil, DatabaseZap, Award } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
-import { registryApi, formatDate, toDateInput, locationLabel } from "../../registryPages/registryApi"
+import { registryApi, formatDate, toDateInput, locationLabel, openInNewTab } from "../../registryPages/registryApi"
+import CertificateTemplates from "./CertificateTemplates"
 import "../../registryPages/Registry.css"
 
 const emptyCredential = { qualification: "", admissionNumber: "", completedOn: "", awardedOn: "", exams: [{ name: "", date: "", result: "" }] }
@@ -22,6 +23,7 @@ export default function AlumniRegistryAdmin() {
   const [selectedId, setSelectedId] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
   const [showEmbed, setShowEmbed] = useState(false)
+  const [showTemplates, setShowTemplates] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const loadOverview = useCallback(() => registryApi.get("/admin/overview", "admin").then(response => setOverview(response.data)).catch(err => toast.error(err.message)), [])
@@ -78,6 +80,7 @@ export default function AlumniRegistryAdmin() {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="hcc-reg-btn is-ghost" href="/alumni" target="_blank" rel="noreferrer"><ExternalLink size={15} />Open public registry</a>
             <button className="hcc-reg-btn is-ghost" onClick={() => setShowEmbed(value => !value)}><Code2 size={15} />Website embed</button>
+            <button className={`hcc-reg-btn ${showTemplates ? "" : "is-ghost"}`} onClick={() => setShowTemplates(value => !value)}><Award size={15} />Certificate designs</button>
             {overview?.mode === "demo" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/demo/reset", "Replace all demo alumni with a fresh set of sample data? Changes made during demos will be lost.")}><RefreshCw size={15} />Reset demo data</button>}
             {overview?.mode === "live" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/sync", "Import graduated students from the Alumni records? Existing registry profiles are kept; new qualifications are added as awaiting verification.")}><DatabaseZap size={15} />Import from alumni records</button>}
             {overview?.credentials.pending > 0 && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/credentials/bulk-verify", `Verify all ${overview.credentials.pending} qualifications awaiting verification? They will become public on the registry immediately.`, { allPending: true })}><ShieldCheck size={15} />Verify all pending ({overview.credentials.pending})</button>}
@@ -126,6 +129,8 @@ export default function AlumniRegistryAdmin() {
             <p className="hcc-reg-hint" style={{ marginTop: 12 }}>Direct links: <strong>{siteUrl}/alumni</strong> (search) · <strong>{siteUrl}/verify</strong> (verify a certificate) · <strong>{siteUrl}/alumni/portal</strong> (alumni login)</p>
           </section>
         )}
+
+        {showTemplates && <CertificateTemplates mode={overview?.mode} />}
 
         <div className="hcc-reg-card" style={{ padding: 14, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", marginBottom: 12 }}>
           <form style={{ display: "flex", gap: 8, flex: "1 1 320px" }} onSubmit={event => { event.preventDefault(); setQuery(current => ({ ...current, q: search.trim(), page: 1 })) }}>
@@ -302,6 +307,10 @@ function ProfileDrawer({ id, onClose, onChanged }) {
     try { window.open(await registryApi.adminFile(`/admin/credentials/${credential._id}/certificate`), "_blank", "noopener") } catch (err) { toast.error(err.message) }
   }
 
+  // Drawn from the matching certificate design; unverified ones come back watermarked.
+  const viewGenerated = (credential) => openInNewTab(() => registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`))
+    .catch(err => toast.error(err.message))
+
   const deleteProfile = () => {
     if (window.confirm(`Delete ${profile.firstName} ${profile.lastName}'s registry profile and all their credentials? Certificates already issued will no longer verify.`)) {
       act(() => registryApi.del(`/admin/profiles/${id}`, "admin"), false).then(response => { if (response) { onChanged(); onClose() } })
@@ -371,6 +380,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
                   <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewCertificate(credential)}><FileText size={14} />View file</button>
                   <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => window.confirm("Remove the attached certificate file?") && act(() => registryApi.del(`/admin/credentials/${credential._id}/certificate`, "admin"))}><X size={14} />Remove file</button>
                 </>}
+                {!credential.certificate?.storedName && <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewGenerated(credential)}><Award size={14} />Generated certificate</button>}
                 <a className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} href={`/verify/${credential.credentialId}`} target="_blank" rel="noreferrer"><ExternalLink size={14} />Verify page</a>
                 <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32, color: "#b91c1c" }} onClick={() => window.confirm(`Delete ${credential.credentialId}? It will stop verifying. Revoking is usually better.`) && act(() => registryApi.del(`/admin/credentials/${credential._id}`, "admin"))}><Trash2 size={14} /></button>
               </div>
