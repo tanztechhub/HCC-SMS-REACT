@@ -91,6 +91,10 @@
 .hcc-reg-facts dd { margin: 0; font-size: 13.5px; }
 .hcc-reg-credential { padding: 18px 20px; border-bottom: 1px solid #edf0f3; display: flex; flex-direction: column; gap: 10px; }
 .hcc-reg-credential:last-child { border-bottom: 0; }
+.hcc-reg-credential.hcc-reg-credential-split { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 18px; align-items: start; }
+.hcc-reg-credential-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hcc-reg-credential-cert { width: 240px; max-width: 100%; }
+@media (max-width: 760px) { .hcc-reg-credential.hcc-reg-credential-split { grid-template-columns: minmax(0, 1fr); } }
 .hcc-reg-credential-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
 .hcc-reg-credential-head h3 { font-size: 15px; font-weight: 650; margin: 0 0 3px; }
 .hcc-reg-credential-head p { margin: 0; font-size: 12px; color: var(--reg-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

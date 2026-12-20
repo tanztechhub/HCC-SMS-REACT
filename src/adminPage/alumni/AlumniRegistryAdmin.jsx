@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award, Eye, Download } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
 import { registryApi, formatDate, toDateInput, locationLabel } from "../../registryPages/registryApi"
-import PdfViewer from "../../components/PdfViewer"
+import PdfViewer, { PdfPreview } from "../../components/PdfViewer"
 import CertificateTemplates from "./CertificateTemplates"
 import ImportedStudentDetails from "../../components/ImportedStudentDetails"
 import "../../registryPages/Registry.css"
@@ -268,13 +268,6 @@ function ProfileDrawer({ id, onClose, onChanged }) {
     if (reason?.trim()) act(() => registryApi.post(`/admin/credentials/${credential._id}/revoke`, { reason }, "admin"))
   }
 
-  // Drawn from the matching certificate design; unverified ones come back watermarked.
-  const [viewer, setViewer] = useState(null)
-  const viewGenerated = (credential) => registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`)
-    .then(url => setViewer({ url, title: `${credential.qualification} · ${credential.credentialId}`, fileName: `${credential.credentialId}.pdf` }))
-    .catch(err => toast.error(err.message))
-  const closeViewer = () => { URL.revokeObjectURL(viewer.url); setViewer(null) }
-
   const deleteProfile = () => {
     if (window.confirm(`Delete ${profile.firstName} ${profile.lastName}'s registry profile and all their credentials? Certificates already issued will no longer verify.`)) {
       act(() => registryApi.del(`/admin/profiles/${id}`, "admin"), false).then(response => { if (response) { onChanged(); onClose() } })
@@ -302,7 +295,8 @@ function ProfileDrawer({ id, onClose, onChanged }) {
           </div>
           {profile.credentials.length === 0 && <p className="hcc-reg-hint" style={{ padding: 18 }}>No qualifications yet.</p>}
           {profile.credentials.map(credential => (
-            <div key={credential._id} className="hcc-reg-credential">
+            <div key={credential._id} className="hcc-reg-credential hcc-reg-credential-split">
+              <div className="hcc-reg-credential-main">
               <div className="hcc-reg-credential-head">
                 <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                   {credential.status === "pending" && (
@@ -336,10 +330,11 @@ function ProfileDrawer({ id, onClose, onChanged }) {
                   completedOn: toDateInput(credential.completedOn), awardedOn: toDateInput(credential.awardedOn),
                   exams: credential.exams?.length ? credential.exams.map(exam => ({ name: exam.name || "", date: toDateInput(exam.date), result: exam.result || "" })) : [{ name: "", date: "", result: "" }],
                 })}><Pencil size={14} />Edit</button>
-                <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => viewGenerated(credential)}><Award size={14} />Certificate</button>
                 <a className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} href={`/verify/${credential.credentialId}`} target="_blank" rel="noreferrer"><ExternalLink size={14} />Verify page</a>
                 <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32, color: "#b91c1c" }} onClick={() => window.confirm(`Delete ${credential.credentialId}? It will stop verifying. Revoking is usually better.`) && act(() => registryApi.del(`/admin/credentials/${credential._id}`, "admin"))}><Trash2 size={14} /></button>
               </div>
+              </div>
+              <CredentialCertificate credential={credential} />
             </div>
           ))}
         </section>
@@ -399,8 +394,39 @@ function ProfileDrawer({ id, onClose, onChanged }) {
           </div>
         </form>
       </div>
-      {viewer && <PdfViewer source={viewer.url} title={viewer.title} fileName={viewer.fileName} onClose={closeViewer} />}
     </Modal>
+  )
+}
+
+// The certificate generated for one qualification: thumbnail, full-screen view and
+// download. Pending and revoked ones come back watermarked from the server.
+function CredentialCertificate({ credential }) {
+  const [url, setUrl] = useState(null)
+  const [unavailable, setUnavailable] = useState(null)
+  const [viewing, setViewing] = useState(false)
+
+  useEffect(() => {
+    let objectUrl
+    let cancelled = false
+    setUrl(null)
+    setUnavailable(null)
+    registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`)
+      .then(loaded => { objectUrl = loaded; if (cancelled) URL.revokeObjectURL(loaded); else setUrl(loaded) })
+      .catch(err => !cancelled && setUnavailable(err.message))
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl) }
+  }, [credential._id, credential.status, credential.updatedAt])
+
+  const fileName = `${credential.credentialId}.pdf`
+  if (unavailable) return <p className="hcc-reg-hint hcc-reg-credential-cert">{unavailable}</p>
+  return (
+    <div className="hcc-reg-credential-cert">
+      <PdfPreview source={url} onClick={url ? () => setViewing(true) : undefined} label={`View certificate ${credential.credentialId}`} />
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 8 }}>
+        <button type="button" className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} disabled={!url} onClick={() => setViewing(true)}><Eye size={14} />View</button>
+        <a className="hcc-reg-btn" style={{ minHeight: 32, ...(url ? {} : { pointerEvents: "none", opacity: 0.6 }) }} href={url || undefined} download={fileName}><Download size={14} />Download</a>
+      </div>
+      {viewing && url && <PdfViewer source={url} title={`${credential.qualification} · ${credential.credentialId}`} fileName={fileName} onClose={() => setViewing(false)} />}
+    </div>
   )
 }
 

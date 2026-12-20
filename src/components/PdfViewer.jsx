@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import { Download, X, ZoomIn, ZoomOut, Loader2 } from "lucide-react"
 import * as pdfjsLib from "pdfjs-dist"
-import PdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?worker"
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?worker&url"
 
 // PDFs are drawn onto canvases with pdf.js rather than shown in an <iframe>, because
 // most phone browsers will not display a PDF inside a page. The worker is bundled by
 // Vite as a .js file: the server sends .mjs files with a type browsers won't execute.
-pdfjsLib.GlobalWorkerOptions.workerPort = new PdfWorker()
+// Each document gets its own worker (no shared workerPort), so closing one never
+// affects the next.
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
 // source: a URL (including blob: URLs) or an ArrayBuffer holding the PDF.
 const loadBytes = async (source) => {
