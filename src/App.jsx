@@ -1,5 +1,5 @@
 import PwaInstall from "./components/PwaInstall"
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom"
 import { Toaster } from "react-hot-toast"
 
 import DefaultLayout from "./layouts/DefaultLayout"
@@ -40,7 +40,6 @@ import Quotations from "./adminPage/financial/quotations/Quotations"
 import SalaryManagement from "./adminPage/financial/salaryManagement/SalaryManagement"
 import FinancialDocuments from "./adminPage/financial/financialDocuments/FinancialDocuments"
 import AdminManagement from "./adminPage/admins/AdminManagement"
-import AlumniList from "./adminPage/alumni/AlumniList"
 import TutorProtection from "./routes/TutorProtection"
 import StudentProtection from "./routes/StudentProtection"
 import StudentExams from "./studentPage/StudentExams"
@@ -118,8 +117,9 @@ export default function App() {
         <Route path="/admin-dashboard/bills" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="bills"><DefaultLayout><Bills /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/quotations" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="quotations"><DefaultLayout><Quotations /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/admin-management" element={<AdminProtection allowedRoles={["senior"]}><DefaultLayout><AdminManagement /></DefaultLayout></AdminProtection>} />
-        <Route path="/admin-dashboard/alumni" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="alumni"><DefaultLayout><AlumniList /></DefaultLayout></AdminProtection>} />
-        <Route path="/admin-dashboard/alumni-registry" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="alumniRegistry"><DefaultLayout><AlumniRegistryAdmin /></DefaultLayout></AdminProtection>} />
+        <Route path="/admin-dashboard/alumni" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="alumni"><DefaultLayout><AlumniRegistryAdmin /></DefaultLayout></AdminProtection>} />
+        {/* The registry used to be a separate tab; it is now the Alumni page. */}
+        <Route path="/admin-dashboard/alumni-registry" element={<Navigate to="/admin-dashboard/alumni" replace />} />
         <Route path="/admin-dashboard/notifications" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="notifications"><DefaultLayout><FeedbackManagementPage /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/newsletter" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="newsletter"><DefaultLayout><Newsletter /></DefaultLayout></AdminProtection>} />
         <Route path="/admin-dashboard/forums" element={<AdminProtection allowedRoles={["senior", "junior"]} tabKey="forums"><DefaultLayout><AdminForum /></DefaultLayout></AdminProtection>} />

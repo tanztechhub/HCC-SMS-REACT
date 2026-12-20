@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, DatabaseZap, Award } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
 import { registryApi, formatDate, toDateInput, locationLabel, openInNewTab } from "../../registryPages/registryApi"
 import CertificateTemplates from "./CertificateTemplates"
+import ImportedStudentDetails from "../../components/ImportedStudentDetails"
 import "../../registryPages/Registry.css"
 
 const emptyCredential = { qualification: "", admissionNumber: "", completedOn: "", awardedOn: "", exams: [{ name: "", date: "", result: "" }] }
@@ -61,15 +62,14 @@ export default function AlumniRegistryAdmin() {
       <div style={{ padding: "28px 28px 48px", width: "100%" }}>
         <div className="hcc-reg-portal-head">
           <div>
-            <p className="hcc-reg-eyebrow">Alumni registry</p>
-            <h1 className="hcc-reg-title" style={{ fontSize: 28 }}>Alumni Registry</h1>
-            <p className="hcc-reg-lead">Manage alumni profiles and qualifications, and verify credentials that employers can check on the public registry.</p>
+            <p className="hcc-reg-eyebrow">Alumni</p>
+            <h1 className="hcc-reg-title" style={{ fontSize: 28 }}>Alumni</h1>
+            <p className="hcc-reg-lead">Graduates join this list and the public alumni registry automatically when they graduate. Manage their profiles, qualifications and certificates here.</p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="hcc-reg-btn is-ghost" href="/alumni" target="_blank" rel="noreferrer"><ExternalLink size={15} />Open public registry</a>
             <button className={`hcc-reg-btn ${showTemplates ? "" : "is-ghost"}`} onClick={() => setShowTemplates(value => !value)}><Award size={15} />Certificate designs</button>
             {overview?.mode === "demo" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/demo/reset", "Replace all demo alumni with a fresh set of sample data? Changes made during demos will be lost.")}><RefreshCw size={15} />Reset demo data</button>}
-            {overview?.mode === "live" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/sync", "Import graduated students from the Alumni records? Existing registry profiles are kept; new qualifications are added as awaiting verification.")}><DatabaseZap size={15} />Import from alumni records</button>}
             {overview?.credentials.pending > 0 && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/credentials/bulk-verify", `Verify all ${overview.credentials.pending} qualifications awaiting verification? They will become public on the registry immediately.`, { allPending: true })}><ShieldCheck size={15} />Verify all pending ({overview.credentials.pending})</button>}
             <button className="hcc-reg-btn" onClick={() => setShowCreate(true)}><Plus size={15} />Add alumnus</button>
           </div>
@@ -78,7 +78,7 @@ export default function AlumniRegistryAdmin() {
         {overview?.mode === "demo" && (
           <div className="hcc-reg-notice is-demo" style={{ marginBottom: 16 }}>
             <strong>Demo mode.</strong> The registry is using fictional sample alumni in a separate database; real school records are untouched.
-            Activated demo alumni sign in with the password <strong>{overview.demoPassword}</strong>. To go live, set <code>HCC_SMS_REGISTRY_MODE=live</code> on the server and import alumni records.
+            Activated demo alumni sign in with the password <strong>{overview.demoPassword}</strong>. To go live, set <code>HCC_SMS_REGISTRY_MODE=live</code> on the server; graduates then appear automatically.
           </div>
         )}
         {overview && overview.mode === "live" && !overview.emailConfigured && (
@@ -346,6 +346,8 @@ function ProfileDrawer({ id, onClose, onChanged }) {
               : registryApi.post(`/admin/profiles/${id}/credentials`, body, "admin")).then(response => response && setEditing(null))} />
         )}
 
+        {profile.schoolRecords?.length > 0 && <SchoolRecords records={profile.schoolRecords} />}
+
         <section className="hcc-reg-card hcc-reg-card-pad">
           <h3 className="hcc-reg-section-title">Alumni account</h3>
           <p className="hcc-reg-hint" style={{ fontSize: 13, marginBottom: 10 }}>
@@ -393,6 +395,38 @@ function ProfileDrawer({ id, onClose, onChanged }) {
         </form>
       </div>
     </Modal>
+  )
+}
+
+// The school's graduation records behind this profile (one per course taken).
+function SchoolRecords({ records }) {
+  const money = (value) => value == null ? "—" : `Ksh ${Number(value).toLocaleString()}`
+  return (
+    <section className="hcc-reg-card hcc-reg-card-pad">
+      <h3 className="hcc-reg-section-title">School records</h3>
+      <div className="hcc-reg-stack">
+        {records.map(record => (
+          <div key={record._id}>
+            <p style={{ fontWeight: 650, margin: "0 0 8px" }}>{record.courseName} <span className="hcc-reg-hint" style={{ fontWeight: 400 }}>· {record.admissionNumber}</span></p>
+            <div className="hcc-reg-meta" style={{ marginBottom: 10 }}>
+              <span>Academic year {record.academicYear || "—"}</span>
+              <span>Admitted {formatDate(record.admissionDate)}</span>
+              <span>Graduated {formatDate(record.graduationDate)}</span>
+              {record.tutorName && <span>Tutor {record.tutorName}</span>}
+              <span>Course fee {money(record.courseFee)}</span>
+              <span>Fee paid {money(record.upfrontFee)}</span>
+            </div>
+            {record.recordOrigin === "masterlist" && <ImportedStudentDetails source={record.importSource} />}
+            {record.exams?.length > 0 && (
+              <table className="hcc-reg-exams">
+                <thead><tr><th>Exam</th><th>Weight</th><th>Score</th></tr></thead>
+                <tbody>{record.exams.map((exam, index) => <tr key={index}><td>{exam.name}</td><td>{exam.weight ?? "—"}</td><td>{exam.score ?? "—"}</td></tr>)}</tbody>
+              </table>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
