@@ -41,11 +41,11 @@ export default function AlumniRegistryAdmin() {
 
   const refresh = () => { loadOverview(); loadProfiles() }
 
-  const runBulk = async (path, confirmText) => {
+  const runBulk = async (path, confirmText, body = {}) => {
     if (!window.confirm(confirmText)) return
     setBusy(true)
     try {
-      const response = await registryApi.post(path, {}, "admin")
+      const response = await registryApi.post(path, body, "admin")
       toast.success(response.message)
       refresh()
     } catch (err) {
@@ -80,6 +80,7 @@ export default function AlumniRegistryAdmin() {
             <button className="hcc-reg-btn is-ghost" onClick={() => setShowEmbed(value => !value)}><Code2 size={15} />Website embed</button>
             {overview?.mode === "demo" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/demo/reset", "Replace all demo alumni with a fresh set of sample data? Changes made during demos will be lost.")}><RefreshCw size={15} />Reset demo data</button>}
             {overview?.mode === "live" && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/sync", "Import graduated students from the Alumni records? Existing registry profiles are kept; new qualifications are added as awaiting verification.")}><DatabaseZap size={15} />Import from alumni records</button>}
+            {overview?.credentials.pending > 0 && <button className="hcc-reg-btn is-ghost" disabled={busy} onClick={() => runBulk("/admin/credentials/bulk-verify", `Verify all ${overview.credentials.pending} qualifications awaiting verification? They will become public on the registry immediately.`, { allPending: true })}><ShieldCheck size={15} />Verify all pending ({overview.credentials.pending})</button>}
             <button className="hcc-reg-btn" onClick={() => setShowCreate(true)}><Plus size={15} />Add alumnus</button>
           </div>
         </div>
