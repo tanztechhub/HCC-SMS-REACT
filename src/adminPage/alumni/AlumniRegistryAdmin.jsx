@@ -102,7 +102,7 @@ export default function AlumniRegistryAdmin() {
 
         {overview && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 16 }}>
-            {[["Alumni profiles", overview.profiles], ["Listed publicly", overview.listed], ["Accounts activated", overview.claimed],
+            {[["Alumni profiles", overview.profiles], ["Visible on public registry", overview.listed], ["Accounts activated", overview.claimed],
               ["Verified qualifications", overview.credentials.verified], ["Awaiting verification", overview.credentials.pending], ["Certificates attached", overview.certificates]]
               .map(([label, value]) => (
                 <div key={label} className="hcc-reg-card" style={{ padding: "14px 16px" }}>
