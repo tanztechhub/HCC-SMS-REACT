@@ -58,16 +58,3 @@ export const formatDate = (value) => value
 export const toDateInput = (value) => value ? new Date(value).toISOString().slice(0, 10) : ""
 
 export const locationLabel = (location) => location ? [location.town, location.county].filter(Boolean).join(", ") : ""
-
-// Opens a blank tab first (so popup blockers allow it), then points it at the loaded file.
-export const openInNewTab = async (load) => {
-  const tab = window.open("", "_blank")
-  try {
-    const url = await load()
-    if (tab) tab.location.href = url
-    else window.location.href = url
-  } catch (err) {
-    tab?.close()
-    throw err
-  }
-}

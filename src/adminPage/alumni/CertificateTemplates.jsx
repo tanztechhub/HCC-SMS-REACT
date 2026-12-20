@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { toast } from "react-hot-toast"
 import { Upload, Sparkles, Pencil, Trash2, Plus, FileText, Save, X, QrCode, ImageUp } from "lucide-react"
-import { registryApi, openInNewTab } from "../../registryPages/registryApi"
+import { registryApi } from "../../registryPages/registryApi"
+import PdfViewer from "../../components/PdfViewer"
 
 // Approximate on-screen faces for the PDF fonts; the PDF preview is the exact result.
 const CSS_FONTS = {
@@ -247,8 +248,12 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
     }
   }
 
-  const preview = (withCredential) => openInNewTab(() => registryApi.adminPdf(`/admin/certificate-templates/${template._id}/preview`,
-    { fields: form.fields, qr: form.qr, credentialId: withCredential ? credentialId.trim() : undefined })).catch(err => toast.error(err.message))
+  const [previewUrl, setPreviewUrl] = useState(null)
+  const preview = (withCredential) => registryApi.adminPdf(`/admin/certificate-templates/${template._id}/preview`,
+    { fields: form.fields, qr: form.qr, credentialId: withCredential ? credentialId.trim() : undefined })
+    .then(setPreviewUrl)
+    .catch(err => toast.error(err.message))
+  const closePreview = () => { URL.revokeObjectURL(previewUrl); setPreviewUrl(null) }
 
   const close = () => (!dirty || window.confirm("Discard unsaved changes to this design?")) && onClose()
   const toggleQualification = (name) => update({
@@ -406,6 +411,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
           </div>
         </div>
       </div>
+      {previewUrl && <PdfViewer source={previewUrl} title="Certificate preview" fileName="certificate-preview.pdf" onClose={closePreview} />}
     </section>
   )
 }

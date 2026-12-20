@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
 import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
-import { registryApi, formatDate, toDateInput, locationLabel, openInNewTab } from "../../registryPages/registryApi"
+import { registryApi, formatDate, toDateInput, locationLabel } from "../../registryPages/registryApi"
+import PdfViewer from "../../components/PdfViewer"
 import CertificateTemplates from "./CertificateTemplates"
 import ImportedStudentDetails from "../../components/ImportedStudentDetails"
 import "../../registryPages/Registry.css"
@@ -268,8 +269,11 @@ function ProfileDrawer({ id, onClose, onChanged }) {
   }
 
   // Drawn from the matching certificate design; unverified ones come back watermarked.
-  const viewGenerated = (credential) => openInNewTab(() => registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`))
+  const [viewer, setViewer] = useState(null)
+  const viewGenerated = (credential) => registryApi.adminFile(`/admin/credentials/${credential._id}/certificate/generated`)
+    .then(url => setViewer({ url, title: `${credential.qualification} · ${credential.credentialId}`, fileName: `${credential.credentialId}.pdf` }))
     .catch(err => toast.error(err.message))
+  const closeViewer = () => { URL.revokeObjectURL(viewer.url); setViewer(null) }
 
   const deleteProfile = () => {
     if (window.confirm(`Delete ${profile.firstName} ${profile.lastName}'s registry profile and all their credentials? Certificates already issued will no longer verify.`)) {
@@ -395,6 +399,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
           </div>
         </form>
       </div>
+      {viewer && <PdfViewer source={viewer.url} title={viewer.title} fileName={viewer.fileName} onClose={closeViewer} />}
     </Modal>
   )
 }

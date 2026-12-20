@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Award, Clock, Download, BookOpen, FileText, ShieldCheck } from "lucide-react";
-import { REGISTRY_URL, formatDate } from "../registryPages/registryApi";
+import { Award, Clock, Download, BookOpen, FileText, Eye } from "lucide-react";
+import PdfViewer, { PdfPreview } from "../components/PdfViewer";
 import StudentQuizzes from "./components/StudentQuizzes";
 import AssignedExamsWidget from "./components/AssignedExamsWidget";
 
@@ -15,6 +15,10 @@ export default function StudentExams() {
   const [passMark, setPassMark] = useState(0);
   // Issued automatically once every exam has a passing result.
   const [certificate, setCertificate] = useState(null);
+  const [certificatePdf, setCertificatePdf] = useState(null); // blob: URL of the PDF
+  const [viewingCertificate, setViewingCertificate] = useState(false);
+
+  useEffect(() => () => { if (certificatePdf) URL.revokeObjectURL(certificatePdf); }, [certificatePdf]);
 
   useEffect(() => {
     fetchStudentData();
@@ -61,12 +65,18 @@ export default function StudentExams() {
         throw new Error("Failed to fetch student data");
       }
 
-      // The certificate is optional: the page still works if this call fails.
-      fetch(`${API_URL}/students/${encodeURIComponent(userData.admissionNumber)}/certificate`, {
-        headers: { Authorization: `Bearer ${userData.token}` }
-      })
+      // The certificate is optional: the page still works if these calls fail.
+      const certificateUrl = `${API_URL}/students/${encodeURIComponent(userData.admissionNumber)}/certificate`;
+      const authHeaders = { Authorization: `Bearer ${userData.token}` };
+      fetch(certificateUrl, { headers: authHeaders })
         .then(response => response.json())
-        .then(result => setCertificate(result.success ? result.data : null))
+        .then(async (result) => {
+          const issued = result.success ? result.data : null;
+          setCertificate(issued);
+          if (!issued?.hasCertificate) return;
+          const pdfResponse = await fetch(`${certificateUrl}/pdf`, { headers: authHeaders });
+          if (pdfResponse.ok) setCertificatePdf(URL.createObjectURL(await pdfResponse.blob()));
+        })
         .catch(() => setCertificate(null));
 
       // Fetch assigned exams
@@ -272,33 +282,30 @@ export default function StudentExams() {
                   <Award className="mr-2" />
                   <h2 className="text-xl font-bold">Certificate</h2>
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="border-2 border-orange-600 rounded-lg p-5 bg-orange-50 text-center">
-                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-orange-600" />
-                    <p className="text-gray-700">Congratulations, {student.firstName}! Your certificate for</p>
-                    <p className="font-bold text-orange-700 my-2">{certificate.qualification}</p>
-                    <p className="text-gray-700">has been issued.</p>
-                    <p className="text-xs text-gray-500 mt-3">Credential ID</p>
-                    <p className="font-mono font-semibold">{certificate.credentialId}</p>
-                    <p className="text-xs text-gray-500 mt-1">Awarded {formatDate(certificate.awardedOn)}</p>
-                  </div>
+                <div className="p-5 space-y-4">
                   {certificate.hasCertificate ? (
-                    <a href={`${REGISTRY_URL}/verify/${certificate.credentialId}/certificate?download=1`}
-                      className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded-full flex items-center justify-center">
-                      <Download className="mr-2 h-5 w-5" />
-                      Download certificate (PDF)
-                    </a>
+                    <>
+                      <PdfPreview source={certificatePdf} onClick={() => setViewingCertificate(true)} label="View certificate" />
+                      <div className="grid grid-cols-2 gap-3">
+                        <button type="button" disabled={!certificatePdf} onClick={() => setViewingCertificate(true)}
+                          className="border-2 border-orange-600 text-orange-700 hover:bg-orange-50 font-bold py-2 px-3 rounded-full flex items-center justify-center disabled:opacity-50">
+                          <Eye className="mr-2 h-5 w-5" />
+                          View
+                        </button>
+                        <a href={certificatePdf || undefined} download={`${certificate.credentialId}.pdf`} aria-disabled={!certificatePdf}
+                          className={`bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-3 rounded-full flex items-center justify-center ${certificatePdf ? "" : "pointer-events-none opacity-50"}`}>
+                          <Download className="mr-2 h-5 w-5" />
+                          Download
+                        </a>
+                      </div>
+                    </>
                   ) : (
-                    <p className="text-sm text-gray-600 text-center">Your certificate file is being prepared and will be available to download here shortly.</p>
+                    <p className="text-sm text-gray-600 text-center">Your certificate has been issued and will be ready to view and download here shortly.</p>
                   )}
-                  <a href={`/verify/${certificate.credentialId}`} target="_blank" rel="noreferrer"
-                    className="block text-center text-sm font-semibold text-orange-700 hover:underline">
-                    View the online verification page
-                  </a>
-                  <p className="text-xs text-gray-500 text-center">
-                    Employers can confirm your certificate by scanning its QR code or entering the credential ID at the verification page.
-                  </p>
                 </div>
+                {viewingCertificate && certificatePdf && (
+                  <PdfViewer source={certificatePdf} title={certificate.qualification} fileName={`${certificate.credentialId}.pdf`} onClose={() => setViewingCertificate(false)} />
+                )}
               </div>
             ) : student.isCertificateReady ? (
               <div className="bg-white rounded-lg shadow-lg border-2 border-orange-600 overflow-hidden">
