@@ -27,6 +27,8 @@ export default function AlumniPublicProfile() {
       {profile && (
         <div className="hcc-reg-profile">
           <aside className="hcc-reg-card hcc-reg-profile-side">
+            {/* Profiles are public only while they hold a verified qualification. */}
+            <span className="hcc-reg-ribbon is-lg" aria-hidden="true">Certified</span>
             <Avatar size="lg" />
             <div>
               <p className="hcc-reg-eyebrow" style={{ marginBottom: 4 }}>HCC alumnus</p>

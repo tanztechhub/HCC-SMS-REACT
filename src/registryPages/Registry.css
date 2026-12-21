@@ -81,13 +81,17 @@
 .hcc-reg-quals li { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
 .hcc-reg-quals li span:first-child { font-weight: 600; }
 .hcc-reg-quals li span:last-child { color: var(--reg-muted); white-space: nowrap; }
-.hcc-reg-pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; font-size: 13px; color: var(--reg-muted); }
+.hcc-reg-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; font-size: 13px; color: var(--reg-muted); }
+.hcc-reg-pager-group { display: inline-flex; align-items: center; gap: 8px; }
+.hcc-reg-btn.hcc-reg-page { min-width: 40px; padding: 0 10px; }
 
 /* Profile + verify */
 .hcc-reg-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--reg-muted) !important; text-decoration: none; margin-bottom: 16px; }
 .hcc-reg-back:hover { color: var(--reg-accent) !important; }
 .hcc-reg-profile { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
-.hcc-reg-profile-side { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.hcc-reg-profile-side { position: relative; overflow: hidden; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.hcc-reg-ribbon.is-lg { top: 18px; left: -34px; width: 130px; font-size: 10.5px; padding: 4px 0; }
+.hcc-reg-profile-side > .hcc-reg-avatar { margin-left: 14px; }
 .hcc-reg-profile-side h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -.3px; }
 .hcc-reg-facts { display: flex; flex-direction: column; gap: 12px; margin: 0; }
 .hcc-reg-facts div { display: flex; flex-direction: column; gap: 2px; }

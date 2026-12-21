@@ -60,7 +60,6 @@ export default function RegistrySearch() {
         <div>
           <p className="hcc-reg-eyebrow">Alumni Registry</p>
           <h1 className="hcc-reg-title">Find and verify HCC alumni</h1>
-          <p className="hcc-reg-lead">Search graduates of Hospitality Competence Center Africa by name, qualification or location. Every qualification listed here has been verified by HCC.</p>
         </div>
         <div className="hcc-reg-verify-mini">
           <p className="hcc-reg-eyebrow" style={{ marginBottom: 4 }}>Have a certificate?</p>
@@ -147,6 +146,15 @@ export default function RegistrySearch() {
       {pagination?.pages > 1 && (
         <nav className="hcc-reg-pager" aria-label="Pages">
           <button className="hcc-reg-btn is-ghost" disabled={page <= 1} onClick={() => applyFilters(form, page - 1)}><ChevronLeft size={15} />Previous</button>
+          {/* First, last and the pages around the current one, with gaps marked. */}
+          {Array.from({ length: pagination.pages }, (_, index) => index + 1)
+            .filter(number => number === 1 || number === pagination.pages || Math.abs(number - page) <= 1)
+            .map((number, index, list) => (
+              <span key={number} className="hcc-reg-pager-group">
+                {index > 0 && number - list[index - 1] > 1 && <span aria-hidden="true">…</span>}
+                <button className={`hcc-reg-btn hcc-reg-page ${number === page ? "" : "is-ghost"}`} aria-current={number === page ? "page" : undefined} onClick={() => applyFilters(form, number)}>{number}</button>
+              </span>
+            ))}
           <button className="hcc-reg-btn is-ghost" disabled={page >= pagination.pages} onClick={() => applyFilters(form, page + 1)}>Next<ChevronRight size={15} /></button>
         </nav>
       )}
