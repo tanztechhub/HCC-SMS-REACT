@@ -7,7 +7,8 @@
 .hcc-reg-header { background: #fff; border-bottom: 1px solid var(--reg-line); border-top: 4px solid var(--reg-accent); }
 .hcc-reg-header-inner { max-width: 1160px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .hcc-reg-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
-.hcc-reg-brand img { border-radius: 4px; flex: none; }
+.hcc-reg-brand img { flex: none; width: auto; height: 38px; }
+.hcc-reg-brand.is-wide-logo span { padding-left: 12px; border-left: 1px solid var(--reg-line); }
 .hcc-reg-brand strong { display: block; font-size: 15px; line-height: 1.25; }
 .hcc-reg-brand small { display: block; font-size: 11px; color: var(--reg-muted); }
 .hcc-reg-nav { display: flex; gap: 4px; }
@@ -135,37 +136,38 @@
 .hcc-reg-qr p { font-size: 11px; color: var(--reg-muted); margin: 6px 0 0; }
 .hcc-reg-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 22px; }
 
-/* Verified credential laid out like an ID card. */
-.hcc-reg-idcard { --card-tone: var(--reg-accent); --card-tone-dark: var(--reg-accent-dark); position: relative; overflow: hidden; margin: 22px; border: 1px solid var(--reg-line); border-radius: 14px; background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--card-tone) 9%, transparent), transparent 55%), #fff; box-shadow: 0 18px 40px -28px #1f253066; }
-.hcc-reg-idcard.is-pending { --card-tone: #d97706; --card-tone-dark: #b45309; }
-.hcc-reg-idcard.is-revoked { --card-tone: #b91c1c; --card-tone-dark: #7f1d1d; }
-.hcc-reg-idcard-band { display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px 58px; background: linear-gradient(115deg, var(--card-tone-dark), var(--card-tone)); color: #fff; }
-.hcc-reg-idcard-band img { flex: none; border-radius: 8px; background: #fff; padding: 3px; }
+/* Verified credential laid out like an ID card: flat, white, colour only as accents. */
+.hcc-reg-idcard { --card-tone: #16a34a; position: relative; overflow: hidden; margin: 22px; border: 1px solid var(--reg-line); border-top: 3px solid var(--card-tone); background: #fff; }
+.hcc-reg-idcard.is-pending { --card-tone: #d97706; }
+.hcc-reg-idcard.is-revoked { --card-tone: #dc2626; }
+.hcc-reg-idcard-band { display: flex; align-items: center; gap: 12px; padding: 14px 22px 14px 64px; border-bottom: 1px solid var(--reg-line); }
+.hcc-reg-idcard-band img { flex: none; height: 40px; width: auto; }
+.hcc-reg-idcard-band img[src$=".svg"] { height: 50px; }
 .hcc-reg-idcard-band div { min-width: 0; }
 .hcc-reg-idcard-band strong { display: block; font-size: 14.5px; line-height: 1.25; }
-.hcc-reg-idcard-band small { display: block; font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; }
-.hcc-reg-idcard-id { margin-left: auto; padding: 5px 10px; border: 1px solid #ffffff66; border-radius: 999px; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; white-space: nowrap; background: #ffffff1a; }
+.hcc-reg-idcard-band small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--reg-muted); }
+.hcc-reg-idcard-id { margin-left: auto; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; white-space: nowrap; color: var(--reg-ink); }
 .hcc-reg-idcard-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: start; padding: 22px; }
-.hcc-reg-idcard-body .hcc-reg-avatar { border-radius: 12px; border-width: 3px; border-color: color-mix(in srgb, var(--card-tone) 35%, #fff); }
 .hcc-reg-idcard-label { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--reg-muted); }
-.hcc-reg-idcard-main h3 { margin: 2px 0 4px; font-size: 24px; font-weight: 750; letter-spacing: -.4px; line-height: 1.15; }
-.hcc-reg-idcard-qual { margin: 0 0 16px; font-size: 15px; font-weight: 650; color: var(--card-tone-dark); }
-.hcc-reg-idcard-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; padding: 14px 0 0; border-top: 1px dashed #dfe3e9; }
+.hcc-reg-idcard-main h3 { margin: 2px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
+.hcc-reg-idcard-qual { margin: 0 0 16px; font-size: 14.5px; font-weight: 600; color: var(--reg-accent); }
+.hcc-reg-idcard-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; padding: 14px 0 0; border-top: 1px solid #edf0f3; }
 .hcc-reg-idcard-facts .is-wide { grid-column: 1 / -1; }
 .hcc-reg-idcard-facts dt { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--reg-muted); margin-bottom: 3px; }
 .hcc-reg-idcard-facts dd { margin: 0; font-size: 13.5px; font-weight: 600; }
 .hcc-reg-idcard-facts dd.is-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px; }
 .hcc-reg-idcard-exams { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; }
-.hcc-reg-idcard-exams li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card-tone) 8%, #fff); border: 1px solid color-mix(in srgb, var(--card-tone) 22%, #fff); font-size: 12px; }
+.hcc-reg-idcard-exams li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #f5f6f8; border: 1px solid #e5e8ed; font-size: 12px; }
 .hcc-reg-idcard-exams span { color: var(--reg-muted); }
-.hcc-reg-idcard-exams em { font-style: normal; font-weight: 700; color: var(--card-tone-dark); }
+.hcc-reg-idcard-exams em { font-style: normal; font-weight: 700; }
 .hcc-reg-idcard-qr { text-align: center; }
-.hcc-reg-idcard-qr img { width: 132px; height: 132px; padding: 6px; border: 1px solid var(--reg-line); border-radius: 10px; background: #fff; }
+.hcc-reg-idcard-qr img { width: 128px; height: 128px; padding: 4px; border: 1px solid var(--reg-line); background: #fff; }
 .hcc-reg-idcard-qr p { margin: 4px 0 0; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--reg-muted); }
-.hcc-reg-idcard-foot { display: flex; align-items: center; gap: 8px; padding: 10px 22px; border-top: 1px solid #edf0f3; background: color-mix(in srgb, var(--card-tone) 6%, #fff); color: var(--card-tone-dark); font-size: 12.5px; font-weight: 650; }
+.hcc-reg-idcard-foot { display: flex; align-items: center; gap: 8px; padding: 10px 22px; border-top: 1px solid var(--reg-line); background: #fafbfc; color: var(--reg-muted); font-size: 12.5px; font-weight: 600; }
+.hcc-reg-idcard-foot svg { color: var(--card-tone); }
 @media (max-width: 640px) {
   .hcc-reg-idcard { margin: 14px; }
-  .hcc-reg-idcard-band { flex-wrap: wrap; padding-left: 50px; }
+  .hcc-reg-idcard-band { flex-wrap: wrap; padding-left: 56px; }
   .hcc-reg-idcard-id { margin-left: 0; }
   .hcc-reg-idcard-body { grid-template-columns: minmax(0, 1fr); }
   .hcc-reg-idcard-qr { justify-self: start; text-align: left; }

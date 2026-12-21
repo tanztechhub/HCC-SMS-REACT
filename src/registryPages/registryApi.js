@@ -3,6 +3,9 @@ const ALUMNI_TOKEN_KEY = "hccAlumniToken"
 
 export const REGISTRY_URL = `${API_URL}/registry`
 
+// The school's logo on registry pages. A wide logo already spells out the school's name.
+export const BRAND = { logo: "/hcc-logo.svg", wideLogo: true, name: "Hospitality Competence Center Africa", registryName: "HCC Alumni Registry" }
+
 export const getAlumniToken = () => {
   try { return localStorage.getItem(ALUMNI_TOKEN_KEY) } catch { return null }
 }

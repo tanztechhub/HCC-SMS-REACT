@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { Search, ShieldCheck, UserRound, Info } from "lucide-react"
+import { BRAND } from "./registryApi"
 import "./Registry.css"
 
 // Public shell for the alumni registry.
@@ -15,9 +16,11 @@ export default function RegistryLayout({ title, mode, children }) {
     <div className="hcc-reg">
       <header className="hcc-reg-header">
           <div className="hcc-reg-header-inner">
-            <Link to="/alumni" className="hcc-reg-brand">
-              <img src="/favicon.png" alt="" width="36" height="36" />
-              <span><strong>HCC Alumni Registry</strong><small>Hospitality Competence Center Africa</small></span>
+            <Link to="/alumni" className={`hcc-reg-brand ${BRAND.wideLogo ? "is-wide-logo" : ""}`}>
+              <img src={BRAND.logo} alt={BRAND.name} />
+              {BRAND.wideLogo
+                ? <span><strong>Alumni Registry</strong></span>
+                : <span><strong>{BRAND.registryName}</strong><small>{BRAND.name}</small></span>}
             </Link>
             <nav className="hcc-reg-nav" aria-label="Registry">
               <NavLink to="/alumni" end className={navClass}><Search size={15} aria-hidden="true" /><span>Find alumni</span></NavLink>
