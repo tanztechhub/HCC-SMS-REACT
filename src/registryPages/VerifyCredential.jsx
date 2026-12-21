@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import QRCode from "qrcode"
 import { ShieldCheck, ShieldAlert, Clock, Printer, Copy, UserRound } from "lucide-react"
 import { toast } from "react-hot-toast"
-import RegistryLayout from "./RegistryLayout"
+import RegistryLayout, { Avatar, StatusBadge } from "./RegistryLayout"
 import { registryApi, formatDate } from "./registryApi"
 import CertificatePreview from "./CertificatePreview"
 
@@ -17,31 +17,38 @@ export default function VerifyCredential() {
   const { credentialId } = useParams()
   const navigate = useNavigate()
   const [input, setInput] = useState(credentialId || "")
-  const [result, setResult] = useState(null)
+  const [lookup, setLookup] = useState({ id: null })
   const [mode, setMode] = useState(null)
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [qr, setQr] = useState("")
+  const [qr, setQr] = useState({ url: null, image: "" })
+
+  // Each answer is kept with the ID it belongs to, and answers for an ID the page has
+  // since moved away from are dropped, so an earlier "no match" can't linger.
+  const current = credentialId && lookup.id === credentialId ? lookup : null
+  const result = current?.data || null
+  const error = current?.error || ""
+  const loading = Boolean(credentialId) && !current
 
   useEffect(() => {
     setInput(credentialId || "")
-    setResult(null)
-    setError("")
     if (!credentialId) {
       registryApi.get("/config").then(response => setMode(response.data.mode)).catch(() => {})
-      return
+      return undefined
     }
-    setLoading(true)
+    let cancelled = false
     registryApi.get(`/verify/${encodeURIComponent(credentialId)}`)
-      .then(response => { setResult(response.data); setMode(response.mode) })
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false))
+      .then(response => { if (!cancelled) { setLookup({ id: credentialId, data: response.data }); setMode(response.mode) } })
+      .catch(err => { if (!cancelled) setLookup({ id: credentialId, error: err.message }) })
+    return () => { cancelled = true }
   }, [credentialId])
 
+  const verifyUrl = result?.credential.verifyUrl
   useEffect(() => {
-    if (!result) return
-    QRCode.toDataURL(result.credential.verifyUrl, { margin: 1, width: 340, color: { dark: "#1f2530" } }).then(setQr).catch(() => setQr(""))
-  }, [result])
+    if (!verifyUrl) return
+    QRCode.toDataURL(verifyUrl, { margin: 1, width: 340, color: { dark: "#1f2530" } })
+      .then(image => setQr({ url: verifyUrl, image }))
+      .catch(() => setQr({ url: verifyUrl, image: "" }))
+  }, [verifyUrl])
+  const qrImage = qr.url === verifyUrl ? qr.image : ""
 
   const submit = (event) => {
     event.preventDefault()
@@ -68,7 +75,7 @@ export default function VerifyCredential() {
         <header>
           <p className="hcc-reg-eyebrow">Credential verification</p>
           <h1 className="hcc-reg-title">Is this HCC certificate genuine?</h1>
-          <p className="hcc-reg-lead">Enter the credential ID printed on the certificate, or scan its QR code. The result comes straight from HCC’s records.</p>
+          <p className="hcc-reg-lead">Enter the credential ID printed on the certificate, or scan its QR code.</p>
         </header>
         <form className="hcc-reg-verify-form" onSubmit={submit}>
           <input value={input} onChange={event => setInput(event.target.value)} placeholder="HCC-2025-XXXXXX" aria-label="Credential ID" autoFocus={!credentialId} />
@@ -91,31 +98,48 @@ export default function VerifyCredential() {
               <span className="hcc-reg-result-icon"><status.icon size={22} aria-hidden="true" /></span>
               <div><h2>{status.title}</h2><p>{status.text}</p></div>
             </div>
-            <div className="hcc-reg-result-body">
-              <dl className="hcc-reg-facts">
-                <div><dt>Awarded to</dt><dd style={{ fontSize: 17, fontWeight: 650 }}>{holderName}</dd></div>
-                <div><dt>Qualification</dt><dd>{credential.qualification}</dd></div>
-                {credential.exams?.length > 0 && (
-                  <div>
-                    <dt>Examinations</dt>
-                    <dd>
-                      <table className="hcc-reg-exams" style={{ marginTop: 4 }}>
-                        <tbody>{credential.exams.map((exam, index) => <tr key={index}><td>{exam.name}</td><td>{formatDate(exam.date)}</td><td>{exam.result || "—"}</td></tr>)}</tbody>
-                      </table>
-                    </dd>
+            <div className={`hcc-reg-idcard is-${credential.status}`}>
+              {credential.status === "verified" && <span className="hcc-reg-ribbon is-lg" aria-hidden="true">Certified</span>}
+              <div className="hcc-reg-idcard-band">
+                <img src="/favicon.png" alt="" width="40" height="40" />
+                <div>
+                  <strong>Hospitality Competence Center Africa</strong>
+                  <small>Alumni credential</small>
+                </div>
+                <span className="hcc-reg-idcard-id">{credential.credentialId}</span>
+              </div>
+              <div className="hcc-reg-idcard-body">
+                <Avatar size="lg" />
+                <div className="hcc-reg-idcard-main">
+                  <p className="hcc-reg-idcard-label">Awarded to</p>
+                  <h3>{holderName}</h3>
+                  <p className="hcc-reg-idcard-qual">{credential.qualification}</p>
+                  <dl className="hcc-reg-idcard-facts">
+                    {credential.awardedOn && <div><dt>Date awarded</dt><dd>{formatDate(credential.awardedOn)}</dd></div>}
+                    <div><dt>Status</dt><dd><StatusBadge status={credential.status} /></dd></div>
+                    <div><dt>Credential ID</dt><dd className="is-mono">{credential.credentialId}</dd></div>
+                    {credential.status === "verified" && credential.verifiedAt && <div><dt>Verified on</dt><dd>{formatDate(credential.verifiedAt)}</dd></div>}
+                    {result.revokedReason && <div className="is-wide"><dt>Reason for revocation</dt><dd>{result.revokedReason}</dd></div>}
+                  </dl>
+                  {credential.exams?.length > 0 && (
+                    <ul className="hcc-reg-idcard-exams" aria-label="Examinations">
+                      {credential.exams.map((exam, index) => (
+                        <li key={index}><strong>{exam.name}</strong>{exam.date && <span>{formatDate(exam.date)}</span>}{exam.result && <em>{exam.result}</em>}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {credential.status === "verified" && qrImage && (
+                  <div className="hcc-reg-idcard-qr">
+                    <img src={qrImage} alt={`QR code linking to the verification page for ${credential.credentialId}`} />
+                    <p>Scan to verify</p>
                   </div>
                 )}
-                {credential.awardedOn && <div><dt>Date awarded</dt><dd>{formatDate(credential.awardedOn)}</dd></div>}
-                {credential.status === "verified" && credential.verifiedAt && <div><dt>Verified by HCC on</dt><dd>{formatDate(credential.verifiedAt)}</dd></div>}
-                {result.revokedReason && <div><dt>Reason for revocation</dt><dd>{result.revokedReason}</dd></div>}
-                <div><dt>Credential ID</dt><dd style={{ fontFamily: "ui-monospace, monospace" }}>{credential.credentialId}</dd></div>
-              </dl>
-              {credential.status === "verified" && qr && (
-                <div className="hcc-reg-qr">
-                  <img src={qr} alt={`QR code linking to the verification page for ${credential.credentialId}`} />
-                  <p>Scan to open this verification page</p>
-                </div>
-              )}
+              </div>
+              <div className="hcc-reg-idcard-foot">
+                <status.icon size={15} aria-hidden="true" />
+                {credential.status === "verified" ? `Verified by Hospitality Competence Center Africa${credential.verifiedAt ? ` on ${formatDate(credential.verifiedAt)}` : ""}` : status.title}
+              </div>
             </div>
             {credential.status === "verified" && credential.hasCertificate && (
               <div className="hcc-reg-verify-certificate">

@@ -56,11 +56,12 @@
 .hcc-reg-avatar.is-lg { width: 76px; height: 76px; font-size: 26px; }
 
 /* Search page */
-.hcc-reg-hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: end; margin-bottom: 20px; }
-.hcc-reg-verify-mini { background: #fff; border: 1px solid var(--reg-line); border-top: 3px solid var(--reg-accent); padding: 16px; }
-.hcc-reg-verify-mini p { margin: 0 0 10px; font-size: 12.5px; color: var(--reg-muted); }
-.hcc-reg-verify-mini form { display: flex; gap: 6px; }
-.hcc-reg-verify-mini input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #cfd5dd; font-size: 13px; text-transform: uppercase; }
+.hcc-reg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 24px; align-items: end; margin-bottom: 20px; }
+/* One-line "Have a certificate?" box beside the directory title. */
+.hcc-reg-verify-mini { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--reg-line); border-left: 3px solid var(--reg-accent); padding: 8px; }
+.hcc-reg-verify-mini .hcc-reg-eyebrow { margin: 0 4px 0 6px; white-space: nowrap; }
+.hcc-reg-verify-mini input { flex: 1; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid #cfd5dd; font-size: 13px; text-transform: uppercase; }
+.hcc-reg-verify-mini .hcc-reg-btn { min-height: 38px; }
 .hcc-reg-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 18px; }
 .hcc-reg-filters-actions { display: flex; gap: 8px; }
 .hcc-reg-results-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 12px; font-size: 13px; color: var(--reg-muted); }
@@ -133,6 +134,42 @@
 .hcc-reg-qr img { width: 170px; height: 170px; border: 1px solid var(--reg-line); padding: 6px; background: #fff; }
 .hcc-reg-qr p { font-size: 11px; color: var(--reg-muted); margin: 6px 0 0; }
 .hcc-reg-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 22px; }
+
+/* Verified credential laid out like an ID card. */
+.hcc-reg-idcard { --card-tone: var(--reg-accent); --card-tone-dark: var(--reg-accent-dark); position: relative; overflow: hidden; margin: 22px; border: 1px solid var(--reg-line); border-radius: 14px; background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--card-tone) 9%, transparent), transparent 55%), #fff; box-shadow: 0 18px 40px -28px #1f253066; }
+.hcc-reg-idcard.is-pending { --card-tone: #d97706; --card-tone-dark: #b45309; }
+.hcc-reg-idcard.is-revoked { --card-tone: #b91c1c; --card-tone-dark: #7f1d1d; }
+.hcc-reg-idcard-band { display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px 58px; background: linear-gradient(115deg, var(--card-tone-dark), var(--card-tone)); color: #fff; }
+.hcc-reg-idcard-band img { flex: none; border-radius: 8px; background: #fff; padding: 3px; }
+.hcc-reg-idcard-band div { min-width: 0; }
+.hcc-reg-idcard-band strong { display: block; font-size: 14.5px; line-height: 1.25; }
+.hcc-reg-idcard-band small { display: block; font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; }
+.hcc-reg-idcard-id { margin-left: auto; padding: 5px 10px; border: 1px solid #ffffff66; border-radius: 999px; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; white-space: nowrap; background: #ffffff1a; }
+.hcc-reg-idcard-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: start; padding: 22px; }
+.hcc-reg-idcard-body .hcc-reg-avatar { border-radius: 12px; border-width: 3px; border-color: color-mix(in srgb, var(--card-tone) 35%, #fff); }
+.hcc-reg-idcard-label { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--reg-muted); }
+.hcc-reg-idcard-main h3 { margin: 2px 0 4px; font-size: 24px; font-weight: 750; letter-spacing: -.4px; line-height: 1.15; }
+.hcc-reg-idcard-qual { margin: 0 0 16px; font-size: 15px; font-weight: 650; color: var(--card-tone-dark); }
+.hcc-reg-idcard-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 0; padding: 14px 0 0; border-top: 1px dashed #dfe3e9; }
+.hcc-reg-idcard-facts .is-wide { grid-column: 1 / -1; }
+.hcc-reg-idcard-facts dt { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--reg-muted); margin-bottom: 3px; }
+.hcc-reg-idcard-facts dd { margin: 0; font-size: 13.5px; font-weight: 600; }
+.hcc-reg-idcard-facts dd.is-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px; }
+.hcc-reg-idcard-exams { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; }
+.hcc-reg-idcard-exams li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--card-tone) 8%, #fff); border: 1px solid color-mix(in srgb, var(--card-tone) 22%, #fff); font-size: 12px; }
+.hcc-reg-idcard-exams span { color: var(--reg-muted); }
+.hcc-reg-idcard-exams em { font-style: normal; font-weight: 700; color: var(--card-tone-dark); }
+.hcc-reg-idcard-qr { text-align: center; }
+.hcc-reg-idcard-qr img { width: 132px; height: 132px; padding: 6px; border: 1px solid var(--reg-line); border-radius: 10px; background: #fff; }
+.hcc-reg-idcard-qr p { margin: 4px 0 0; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--reg-muted); }
+.hcc-reg-idcard-foot { display: flex; align-items: center; gap: 8px; padding: 10px 22px; border-top: 1px solid #edf0f3; background: color-mix(in srgb, var(--card-tone) 6%, #fff); color: var(--card-tone-dark); font-size: 12.5px; font-weight: 650; }
+@media (max-width: 640px) {
+  .hcc-reg-idcard { margin: 14px; }
+  .hcc-reg-idcard-band { flex-wrap: wrap; padding-left: 50px; }
+  .hcc-reg-idcard-id { margin-left: 0; }
+  .hcc-reg-idcard-body { grid-template-columns: minmax(0, 1fr); }
+  .hcc-reg-idcard-qr { justify-self: start; text-align: left; }
+}
 .hcc-reg-howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
 .hcc-reg-howto div { background: #fff; border: 1px solid var(--reg-line); padding: 16px; }
 .hcc-reg-howto strong { display: block; font-size: 13px; margin-bottom: 4px; }

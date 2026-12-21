@@ -61,14 +61,11 @@ export default function RegistrySearch() {
           <p className="hcc-reg-eyebrow">Alumni Registry</p>
           <h1 className="hcc-reg-title">Find and verify HCC alumni</h1>
         </div>
-        <div className="hcc-reg-verify-mini">
-          <p className="hcc-reg-eyebrow" style={{ marginBottom: 4 }}>Have a certificate?</p>
-          <p>Enter the credential ID printed on it to confirm it is genuine.</p>
-          <form onSubmit={(event) => { event.preventDefault(); credentialId.trim() && navigate(`/verify/${credentialId.trim().toUpperCase()}`) }}>
-            <input value={credentialId} onChange={event => setCredentialId(event.target.value)} placeholder="HCC-2025-XXXXXX" aria-label="Credential ID" />
-            <button className="hcc-reg-btn" type="submit"><ShieldCheck size={15} aria-hidden="true" />Verify</button>
-          </form>
-        </div>
+        <form className="hcc-reg-verify-mini" onSubmit={(event) => { event.preventDefault(); credentialId.trim() && navigate(`/verify/${credentialId.trim().toUpperCase()}`) }}>
+          <span className="hcc-reg-eyebrow">Have a certificate?</span>
+          <input value={credentialId} onChange={event => setCredentialId(event.target.value)} placeholder="HCC-2025-XXXXXX" aria-label="Credential ID to verify" />
+          <button className="hcc-reg-btn" type="submit"><ShieldCheck size={15} aria-hidden="true" />Verify</button>
+        </form>
       </section>
 
       <form className="hcc-reg-card hcc-reg-filters" onSubmit={submit} role="search">
