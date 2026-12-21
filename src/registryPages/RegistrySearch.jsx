@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
-import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, ShieldCheck, X } from "lucide-react"
+import { Search, MapPin, Briefcase, ChevronLeft, ChevronRight, ShieldCheck, X, ArrowRight } from "lucide-react"
 import RegistryLayout, { Avatar } from "./RegistryLayout"
 import { registryApi, formatDate, locationLabel } from "./registryApi"
 
@@ -119,6 +119,8 @@ export default function RegistrySearch() {
         <div className="hcc-reg-grid">
           {results.data.map(person => (
             <Link key={person.profileNumber} to={`/alumni/${person.profileNumber}`} className="hcc-reg-card hcc-reg-person">
+              {/* Everyone listed holds at least one verified qualification. */}
+              <span className="hcc-reg-ribbon" aria-hidden="true">Certified</span>
               <div className="hcc-reg-person-head">
                 <Avatar />
                 <div style={{ minWidth: 0 }}>
@@ -136,6 +138,7 @@ export default function RegistrySearch() {
                 ))}
                 {person.qualifications.length > 3 && <li><span style={{ fontWeight: 400, color: "#6b7482" }}>+{person.qualifications.length - 3} more</span><span /></li>}
               </ul>
+              <span className="hcc-reg-btn hcc-reg-person-action">View profile<ArrowRight size={15} aria-hidden="true" /></span>
             </Link>
           ))}
         </div>

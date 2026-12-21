@@ -66,7 +66,11 @@
 .hcc-reg-results-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 12px; font-size: 13px; color: var(--reg-muted); }
 .hcc-reg-results-bar strong { color: var(--reg-ink); }
 .hcc-reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-.hcc-reg-person { display: flex; flex-direction: column; gap: 14px; padding: 18px; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.hcc-reg-person { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 18px; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+/* Diagonal "Certified" ribbon across the card's top-left corner. */
+.hcc-reg-ribbon { position: absolute; top: 13px; left: -31px; z-index: 1; width: 112px; padding: 3px 0; transform: rotate(-45deg); background: #16a34a; color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: 1.2px; text-align: center; text-transform: uppercase; box-shadow: 0 2px 4px #0003; pointer-events: none; }
+.hcc-reg-person .hcc-reg-person-head { padding-left: 12px; }
+.hcc-reg-person-action { margin-top: auto; width: 100%; }
 .hcc-reg-person:hover { border-color: #f0a77d; box-shadow: 0 10px 24px -18px #7c2d1288; }
 .hcc-reg-person-head { display: flex; gap: 12px; align-items: center; min-width: 0; }
 .hcc-reg-person-head h3 { font-size: 15.5px; font-weight: 650; margin: 0 0 2px; }
