@@ -4,7 +4,7 @@ import QRCode from "qrcode"
 import { ShieldCheck, ShieldAlert, Clock, Printer, Copy, UserRound } from "lucide-react"
 import { toast } from "react-hot-toast"
 import RegistryLayout, { Avatar, StatusBadge } from "./RegistryLayout"
-import { registryApi, formatDate, BRAND } from "./registryApi"
+import { registryApi, formatDate } from "./registryApi"
 import CertificatePreview from "./CertificatePreview"
 
 const STATUS = {
@@ -101,11 +101,7 @@ export default function VerifyCredential() {
             <div className={`hcc-reg-idcard is-${credential.status}`}>
               {credential.status === "verified" && <span className="hcc-reg-ribbon is-lg" aria-hidden="true">Certified</span>}
               <div className="hcc-reg-idcard-band">
-                <img src={BRAND.logo} alt={BRAND.name} />
-                <div>
-                  {!BRAND.wideLogo && <strong>{BRAND.name}</strong>}
-                  <small>Alumni credential</small>
-                </div>
+                <span className="hcc-reg-idcard-title">Alumni credential</span>
                 <span className="hcc-reg-idcard-id">{credential.credentialId}</span>
               </div>
               <div className="hcc-reg-idcard-body">

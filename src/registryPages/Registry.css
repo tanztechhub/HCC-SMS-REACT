@@ -140,13 +140,11 @@
 .hcc-reg-idcard { --card-tone: #16a34a; position: relative; overflow: hidden; margin: 22px; border: 1px solid var(--reg-line); border-top: 3px solid var(--card-tone); background: #fff; }
 .hcc-reg-idcard.is-pending { --card-tone: #d97706; }
 .hcc-reg-idcard.is-revoked { --card-tone: #dc2626; }
-.hcc-reg-idcard-band { display: flex; align-items: center; gap: 12px; padding: 14px 22px 14px 64px; border-bottom: 1px solid var(--reg-line); }
-.hcc-reg-idcard-band img { flex: none; height: 40px; width: auto; }
-.hcc-reg-idcard-band img[src$=".svg"] { height: 50px; }
-.hcc-reg-idcard-band div { min-width: 0; }
-.hcc-reg-idcard-band strong { display: block; font-size: 14.5px; line-height: 1.25; }
-.hcc-reg-idcard-band small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--reg-muted); }
-.hcc-reg-idcard-id { margin-left: auto; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; white-space: nowrap; color: var(--reg-ink); }
+.hcc-reg-idcard-band { display: flex; align-items: center; gap: 12px; padding: 16px 22px 16px 70px; background: var(--reg-accent); color: #fff; }
+.hcc-reg-idcard-title { font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.hcc-reg-idcard-id { margin-left: auto; font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px; white-space: nowrap; }
+/* The ribbon keeps a white edge so it still reads against a green band. */
+.hcc-reg-idcard .hcc-reg-ribbon { box-shadow: 0 0 0 2px #fff; }
 .hcc-reg-idcard-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: start; padding: 22px; }
 .hcc-reg-idcard-label { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--reg-muted); }
 .hcc-reg-idcard-main h3 { margin: 2px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
