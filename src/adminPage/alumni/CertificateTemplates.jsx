@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Upload, Sparkles, Pencil, Trash2, Plus, FileText, Save, X, QrCode, ImageUp } from "lucide-react"
+import { Upload, Sparkles, Pencil, Trash2, Plus, FileText, Save, X, QrCode, ImageUp, UserRound } from "lucide-react"
 import { registryApi } from "../../registryPages/registryApi"
 import PdfViewer from "../../components/PdfViewer"
 
@@ -13,13 +13,19 @@ const CSS_FONTS = {
   "helvetica-bold": { fontFamily: "Helvetica, Arial, sans-serif", fontWeight: 700 },
   courier: { fontFamily: "'Courier New', Courier, monospace" },
   script: { fontFamily: "'Great Vibes', cursive" },
+  "montserrat-bold": { fontFamily: "Montserrat, 'Helvetica Neue', Arial, sans-serif", fontWeight: 700 },
 }
-const SCRIPT_FONT_URL = "https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"
+const SCRIPT_FONT_URL = "https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@700&display=swap"
 const newField = { text: "{fullName}", x: 0.5, y: 0.5, size: 2.5, maxWidth: 70, font: "times", color: "#222222", align: "center" }
 const clamp01 = (value) => Math.min(1, Math.max(0, value))
 const round = (value) => Math.round(value * 10000) / 10000
 
-const fillSample = (text, placeholders) => text.replace(/\{(\w+)\}/g, (match, key) => placeholders.find(item => item.key === key)?.sample ?? match)
+// "{fullName|upper}" shows (and prints) the value in capitals.
+const fillSample = (text, placeholders) => text.replace(/\{(\w+)(\|upper)?\}/g, (match, key, upper) => {
+  const sample = placeholders.find(item => item.key === key)?.sample
+  if (sample === undefined) return match
+  return upper ? sample.toUpperCase() : sample
+})
 
 const qualificationSummary = (template) => {
   const parts = []
@@ -154,6 +160,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
     active: template.active !== false,
     fields: (template.fields || []).map(({ text, x, y, size, maxWidth, font, color, align }) => ({ text, x, y, size, maxWidth, font, color, align })),
     qr: template.qr || { enabled: true, x: 0.88, y: 0.84, size: 7 },
+    photo: template.photo?.width ? template.photo : { enabled: false, x: 0.8, y: 0.2, width: 15, height: 18 },
   }))
   const [selected, setSelected] = useState(0)
   const [dirty, setDirty] = useState(false)
@@ -173,18 +180,18 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
   const update = (patch) => { setForm(current => ({ ...current, ...patch })); setDirty(true) }
   const updateTarget = (target, patch) => {
     setDirty(true)
-    setForm(current => target === "qr"
-      ? { ...current, qr: { ...current.qr, ...patch } }
+    setForm(current => typeof target === "string"
+      ? { ...current, [target]: { ...current[target], ...patch } }
       : { ...current, fields: current.fields.map((field, index) => index === target ? { ...field, ...patch } : field) })
   }
 
-  // Drag a line or the QR code; snaps to the horizontal centre.
+  // Drag a line, the QR code or the photo box; snaps to the horizontal centre.
   const startDrag = (event, target) => {
     event.preventDefault()
     event.stopPropagation()
     setSelected(target)
     const rect = stageRef.current.getBoundingClientRect()
-    const item = target === "qr" ? form.qr : form.fields[target]
+    const item = typeof target === "string" ? form[target] : form.fields[target]
     const start = { x: event.clientX, y: event.clientY, itemX: item.x, itemY: item.y }
     const move = (moveEvent) => {
       let x = clamp01(start.itemX + (moveEvent.clientX - start.x) / rect.width)
@@ -200,7 +207,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
   const nudge = (event) => {
     if (selected === null || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return
     event.preventDefault()
-    const item = selected === "qr" ? form.qr : form.fields[selected]
+    const item = typeof selected === "string" ? form[selected] : form.fields[selected]
     if (!item) return
     const step = event.shiftKey ? 0.01 : 0.002
     const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0
@@ -250,7 +257,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
 
   const [previewUrl, setPreviewUrl] = useState(null)
   const preview = (withCredential) => registryApi.adminPdf(`/admin/certificate-templates/${template._id}/preview`,
-    { fields: form.fields, qr: form.qr, credentialId: withCredential ? credentialId.trim() : undefined })
+    { fields: form.fields, qr: form.qr, photo: form.photo, credentialId: withCredential ? credentialId.trim() : undefined })
     .then(setPreviewUrl)
     .catch(err => toast.error(err.message))
   const closePreview = () => { URL.revokeObjectURL(previewUrl); setPreviewUrl(null) }
@@ -301,6 +308,16 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
                 width: `${field.maxWidth}%`, transform: `translate(${translate[field.align] || "-50%"}, -50%)`, left: `${field.x * 100}%`,
               }} />
             )}
+            {stageWidth > 0 && form.photo.enabled && (
+              <div onPointerDown={event => startDrag(event, "photo")} title="Student's profile photo"
+                style={{
+                  position: "absolute", left: `${form.photo.x * 100}%`, top: `${form.photo.y * 100}%`, width: px(form.photo.width), height: px(form.photo.height),
+                  transform: "translate(-50%, -50%)", display: "grid", placeItems: "center", background: "#e5e8edcc", color: "#6b7482", cursor: "move",
+                  outline: selected === "photo" ? "1.5px dashed #cc4400" : "1px solid #9aa3ae",
+                }}>
+                <UserRound size={Math.max(14, px(Math.min(form.photo.width, form.photo.height)) * 0.5)} strokeWidth={1.5} />
+              </div>
+            )}
             {stageWidth > 0 && form.qr.enabled && (
               <div onPointerDown={event => startDrag(event, "qr")} title="QR code linking to the verify page"
                 style={{
@@ -313,7 +330,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
             )}
           </div>
           <p className="hcc-reg-hint" style={{ marginTop: 8 }}>
-            Drag text and the QR code into place; arrow keys nudge the selected item (Shift for bigger steps). The editor shows sample details in approximate fonts. Use <strong>Preview PDF</strong> to see the exact result.
+            Drag text, the photo box and the QR code into place; arrow keys nudge the selected item (Shift for bigger steps). The editor shows sample details in approximate fonts. Use <strong>Preview PDF</strong> to see the exact result.
             Names longer than the dotted box are shrunk to fit it.
           </p>
           <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap", marginTop: 12 }}>
@@ -369,7 +386,7 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
                       style={{ fontSize: 11, padding: "2px 6px", border: "1px solid #e5e8ed", background: "#f8f9fb", cursor: "pointer" }}>{item.label}</button>
                   ))}
                 </div>
-                <p className="hcc-reg-hint">Placeholders in braces are filled per certificate. A line is left off if one of its placeholders has no value.</p>
+                <p className="hcc-reg-hint">Placeholders in braces are filled per certificate; add <code>|upper</code> for capitals, e.g. <code>{"{fullName|upper}"}</code>. A line is left off if one of its placeholders has no value.</p>
                 <div className="hcc-reg-form-grid" style={{ gap: 10 }}>
                   <label className="hcc-reg-field"><span>Font</span>
                     <select value={field.font} onChange={event => updateTarget(selected, { font: event.target.value })}>
@@ -396,6 +413,23 @@ function TemplateEditor({ template, meta, qualifications, onClose, onSaved }) {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="hcc-reg-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+            <label style={{ display: "flex", gap: 8, fontSize: 13, fontWeight: 600 }}>
+              <input type="checkbox" checked={form.photo.enabled} onChange={event => updateTarget("photo", { enabled: event.target.checked })} />Student photo
+            </label>
+            {form.photo.enabled && (
+              <div className="hcc-reg-form-grid" style={{ gap: 10 }}>
+                <label className="hcc-reg-field"><span>Width ({form.photo.width})</span>
+                  <input type="range" min="3" max="40" step="0.5" value={form.photo.width} onChange={event => updateTarget("photo", { width: Number(event.target.value) })} style={{ padding: 0 }} />
+                </label>
+                <label className="hcc-reg-field"><span>Height ({form.photo.height})</span>
+                  <input type="range" min="3" max="40" step="0.5" value={form.photo.height} onChange={event => updateTarget("photo", { height: Number(event.target.value) })} style={{ padding: 0 }} />
+                </label>
+              </div>
+            )}
+            <p className="hcc-reg-hint">The student’s profile photo, cropped to fill the box. Left empty when they have none.</p>
           </div>
 
           <div className="hcc-reg-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
