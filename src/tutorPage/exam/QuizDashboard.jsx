@@ -3,6 +3,8 @@ import { Plus, Calendar, Users, Clock, ChevronDown, ChevronUp, Edit, Trash2, Boo
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../components/loadingSpinner/LoadingSpinner'
 import { FaRegSave } from "react-icons/fa";
+import DurationInput from '../../components/DurationInput';
+import { formatSeconds, isQuestionSeconds } from '../../utils/examTiming';
 
 const QuizDashboard = () => {
   const [quizzes, setQuizzes] = useState([]);
@@ -28,6 +30,8 @@ const QuizDashboard = () => {
     endDate: '',
     additionalNotes: '',
     weight: '',
+    timed: false,
+    timeLimitSeconds: null,
   });
 
   const API_URL = import.meta.env.VITE_API_URL
@@ -103,6 +107,13 @@ const QuizDashboard = () => {
     setError('');
     setSuccess('');
 
+    if (formData.timed && !isQuestionSeconds(formData.timeLimitSeconds)) {
+      toast.error('Set a time limit between 10 seconds and 60 minutes');
+      return;
+    }
+    const { timed, ...quizFields } = formData;
+    const payload = { ...quizFields, timeLimitSeconds: timed ? formData.timeLimitSeconds : null };
+
     try {
       const userData = JSON.parse(localStorage.getItem("user"));
       const url = editingQuiz
@@ -119,7 +130,7 @@ const QuizDashboard = () => {
           tutorId: userData.id,
           name: `${userData.firstName} ${userData.lastName}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
@@ -220,11 +231,13 @@ const QuizDashboard = () => {
     setFormData({
       title: quiz.title,
       question: quiz.question,
-      groupId: quiz.groupId, // Changed from course to groupId
+      groupId: quiz.groupId?._id || quiz.groupId, // Changed from course to groupId
       startDate: new Date(quiz.startDate).toISOString().slice(0, 16),
       endDate: new Date(quiz.endDate).toISOString().slice(0, 16),
       additionalNotes: quiz.additionalNotes,
-      weight: quiz.weight // Make sure to include weight
+      weight: quiz.weight, // Make sure to include weight
+      timed: Boolean(quiz.timeLimitSeconds),
+      timeLimitSeconds: quiz.timeLimitSeconds || null
     });
     setShowEditModal(true);
   };
@@ -236,7 +249,10 @@ const QuizDashboard = () => {
       course: '',
       startDate: '',
       endDate: '',
-      additionalNotes: ''
+      additionalNotes: '',
+      weight: '',
+      timed: false,
+      timeLimitSeconds: null
     });
     setEditingQuiz(null);
   };
@@ -352,6 +368,11 @@ const QuizDashboard = () => {
                           <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(quiz)}`}>
                             {getStatusText(quiz)}
                           </span>
+                          {quiz.timeLimitSeconds && (
+                            <span className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full text-amber-700 bg-amber-50">
+                              <Clock size={12} /> {formatSeconds(quiz.timeLimitSeconds)} to answer
+                            </span>
+                          )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-gray-600 mb-3">
@@ -434,6 +455,11 @@ const QuizDashboard = () => {
                               {quiz.responses.map((response, index) => {
                                 // Safety check for each response
                                 if (!response || typeof response !== 'object') return null;
+                                const responseStudentId = response.studentId?._id || response.studentId;
+                                const attempt = quiz.timeLimitSeconds && (quiz.attempts || []).find(a => String(a.studentId) === String(responseStudentId));
+                                const secondsTaken = attempt && response.submittedAt
+                                  ? Math.min(quiz.timeLimitSeconds, (new Date(response.submittedAt) - new Date(attempt.startedAt)) / 1000)
+                                  : null;
 
                                 return (
                                   <div key={response._id || index} className="bg-gray-50 p-4 rounded-lg">
@@ -454,6 +480,7 @@ const QuizDashboard = () => {
                                       {response.submittedAt && (
                                         <span className="text-xs text-gray-500 mt-1 md:mt-0">
                                           {formatDate(response.submittedAt)}
+                                          {secondsTaken !== null && ` · took ${formatSeconds(secondsTaken)} of ${formatSeconds(quiz.timeLimitSeconds)}`}
                                         </span>
                                       )}
                                     </div>
@@ -624,6 +651,31 @@ const QuizDashboard = () => {
                         required
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.timed}
+                        onChange={(e) => setFormData({ ...formData, timed: e.target.checked })}
+                      />
+                      Timed quiz
+                    </label>
+                    {formData.timed && (
+                      <div className="mt-2 flex flex-wrap items-center gap-3">
+                        <span className="text-sm text-gray-700">Time to answer</span>
+                        <DurationInput
+                          value={formData.timeLimitSeconds}
+                          onChange={(seconds) => setFormData(prev => ({ ...prev, timeLimitSeconds: seconds }))}
+                        />
+                      </div>
+                    )}
+                    <p className="text-xs text-gray-500 mt-1">
+                      {formData.timed
+                        ? "Each student's timer starts when they open the quiz. Their answer is submitted automatically when the time runs out."
+                        : 'Students can answer any time between the start and end dates.'}
+                    </p>
                   </div>
 
                   <div>

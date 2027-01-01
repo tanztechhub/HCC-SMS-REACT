@@ -4,13 +4,10 @@ import toast from 'react-hot-toast';
 import QuestionRenderer from './QuestionRenderer';
 import ReadOnlyQuestionRenderer from './ReadOnlyQuestionRenderer';
 import QuestionReview from './QuestionReview';
-import TimedMcqExamRunner from './TimedMcqExamRunner';
+import TimedExamRunner from './TimedExamRunner';
+import { formatSeconds, questionSeconds as getQuestionSeconds } from '../../utils/examTiming';
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-const isMultipleChoiceQuestion = (question) => (
-  String(question?.type || '').trim().toLowerCase() === 'multiplechoice'
-);
 
 export default function AssignedExamsWidget({ exam, student, onExamSubmitted }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -103,8 +100,9 @@ export default function AssignedExamsWidget({ exam, student, onExamSubmitted }) 
   const isActive = exam.status === 'active';
   const examObj = exam.exam || exam;
   const isTutorAnswer = examObj?.answerMode === 'tutor';
-  const isTimedMcqExam = !isTutorAnswer && examObj?.questions?.length > 0 &&
-    examObj.questions.every(isMultipleChoiceQuestion);
+  const questionSeconds = React.useMemo(() => getQuestionSeconds(examObj), [examObj]);
+  const isTimedExam = Boolean(questionSeconds);
+  const sameTimeEach = isTimedExam && questionSeconds.every(seconds => seconds === questionSeconds[0]);
   const answersRef = React.useRef(answers);
 
   const handleAnswerChange = (questionIdx, response) => {
@@ -195,7 +193,7 @@ export default function AssignedExamsWidget({ exam, student, onExamSubmitted }) 
         onClick={() => {
           // Only allow expanding if active, closed, or already submitted (not upcoming)
           if ((exam.status === 'active' && !submitted) || exam.status === 'closed' || submitted) {
-            if (!(isTimedMcqExam && isExpanded && !submitted)) {
+            if (!(isTimedExam && isExpanded && !submitted)) {
               setIsExpanded(!isExpanded);
             }
           }
@@ -229,12 +227,17 @@ export default function AssignedExamsWidget({ exam, student, onExamSubmitted }) 
         {isActive && !submitted && isExpanded && <ChevronUp className="w-6 h-6 text-gray-600" />}
       </div>
 
-      {isActive && !submitted && !isExpanded && isTimedMcqExam && (
+      {isActive && !submitted && !isExpanded && isTimedExam && (
         <div className="border-t border-orange-200 bg-orange-50 px-4 py-3">
           <p className="mb-2 text-sm font-bold text-orange-800">Exam Instructions</p>
           <ol className="list-decimal space-y-1 pl-5 text-sm text-orange-800">
-            <li>This is a multi-choice exam. Answer all questions.</li>
-            <li>Each question takes exactly 1:30 minutes before automatically moving to the next question.</li>
+            <li>This is a timed exam of {questionSeconds.length} question{questionSeconds.length === 1 ? '' : 's'}, shown one at a time. Answer all questions.</li>
+            <li>
+              {sameTimeEach
+                ? `Each question takes exactly ${formatSeconds(questionSeconds[0])} before automatically moving to the next question.`
+                : 'Each question has its own time limit, shown on screen, before automatically moving to the next question.'}
+              {' '}You cannot go back to a question. Total time: {formatSeconds(questionSeconds.reduce((sum, seconds) => sum + seconds, 0))}.
+            </li>
             <li>Exam automatically submits at the end. Screenshots and tab changes are not allowed during exams.</li>
           </ol>
         </div>
@@ -278,11 +281,12 @@ export default function AssignedExamsWidget({ exam, student, onExamSubmitted }) 
                 </button>
               </div>
             </>
-          ) : isTimedMcqExam ? (
-            <TimedMcqExamRunner
+          ) : isTimedExam ? (
+            <TimedExamRunner
               examId={examObj._id}
               studentId={student.admissionNumber}
               questions={examObj.questions}
+              questionSeconds={questionSeconds}
               answers={answers}
               onAnswerChange={handleAnswerChange}
               onFinish={handleTheoryFinish}

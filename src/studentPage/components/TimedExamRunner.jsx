@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, ShieldAlert } from 'lucide-react';
 import QuestionRenderer from './QuestionRenderer';
 
-const QUESTION_TIME_MS = 90 * 1000;
+// Under a minute shows tenths ("42.3s"); longer shows minutes and seconds ("4:05")
+const formatRemaining = (ms) => {
+  if (ms < 60 * 1000) return `${(ms / 1000).toFixed(1)}s`;
+  const totalSeconds = Math.ceil(ms / 1000);
+  return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
+};
 
 const hashSeed = (value) => {
   let hash = 2166136261;
@@ -30,9 +35,11 @@ const seededShuffle = (questions, seedValue) => {
   return shuffled;
 };
 
-export default function TimedMcqExamRunner({ examId, studentId, questions, answers, onAnswerChange, onFinish, isSubmitting }) {
+// Shows a timed exam one question at a time, in a shuffled order. questionSeconds holds each
+// question's time, in the exam's own order; when it runs out the next question opens.
+export default function TimedExamRunner({ examId, studentId, questions, questionSeconds, answers, onAnswerChange, onFinish, isSubmitting }) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [remainingMs, setRemainingMs] = useState(QUESTION_TIME_MS);
+  const [remainingMs, setRemainingMs] = useState(0);
   const [isLocked, setIsLocked] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const advancedIndexRef = useRef(-1);
@@ -52,10 +59,11 @@ export default function TimedMcqExamRunner({ examId, studentId, questions, answe
   useEffect(() => {
     if (isSubmitting || isFinished || currentIndex >= orderedQuestions.length) return undefined;
 
+    const questionMs = questionSeconds[orderedQuestions[currentIndex].originalIndex] * 1000;
     advancedIndexRef.current = -1;
     setIsLocked(false);
-    setRemainingMs(QUESTION_TIME_MS);
-    const deadline = performance.now() + QUESTION_TIME_MS;
+    setRemainingMs(questionMs);
+    const deadline = performance.now() + questionMs;
 
     const advance = () => {
       if (advancedIndexRef.current === currentIndex) return;
@@ -76,15 +84,18 @@ export default function TimedMcqExamRunner({ examId, studentId, questions, answe
       if (nextRemaining <= 0) advance();
     }, 25);
 
-    const timeout = window.setTimeout(advance, QUESTION_TIME_MS);
+    const timeout = window.setTimeout(advance, questionMs);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(timeout);
     };
-  }, [currentIndex, isFinished, isSubmitting, onFinish, orderedQuestions.length]);
+    // Keyed on values, not array identity, so a re-render with fresh arrays doesn't restart the clock
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex, isFinished, isSubmitting, onFinish, orderedQuestions.length, questionSeconds.join(',')]);
 
   const current = orderedQuestions[currentIndex];
   if (!current) return null;
+  const currentMs = questionSeconds[current.originalIndex] * 1000;
 
   return (
     <div className="select-none" onContextMenu={event => event.preventDefault()}>
@@ -97,11 +108,11 @@ export default function TimedMcqExamRunner({ examId, studentId, questions, answe
             <p className="mt-1 text-sm text-red-700">Question {currentIndex + 1} of {orderedQuestions.length}.</p>
           </div>
           <div className="flex items-center gap-2 text-2xl font-bold text-red-700" aria-live="polite">
-            <Clock className="h-6 w-6" /> {(remainingMs / 1000).toFixed(1)}s
+            <Clock className="h-6 w-6" /> {formatRemaining(remainingMs)}
           </div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-red-200">
-          <div className="h-full bg-red-600" style={{ width: `${(remainingMs / QUESTION_TIME_MS) * 100}%` }} />
+          <div className="h-full bg-red-600" style={{ width: `${Math.min(100, (remainingMs / currentMs) * 100)}%` }} />
         </div>
       </div>
 

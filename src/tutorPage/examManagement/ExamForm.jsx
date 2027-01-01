@@ -3,10 +3,21 @@ import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import QuestionForm from './QuestionForm';
 import AutoMarkIndicator from './AutoMarkIndicator';
+import DurationInput from '../../components/DurationInput';
+import { DEFAULT_QUESTION_SECONDS, examTiming, formatSeconds, isQuestionSeconds } from '../../utils/examTiming';
+
+const UNTIMED = { mode: 'none', secondsPerQuestion: DEFAULT_QUESTION_SECONDS };
+
+const TIMING_OPTIONS = [
+  { mode: 'none', label: 'No timer', hint: 'Students see all questions and submit when done.' },
+  { mode: 'all', label: 'Same time for every question', hint: 'One time limit applies to each question.' },
+  { mode: 'each', label: 'Set a time for each question', hint: 'Enter a time limit on every question below.' },
+];
 
 export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
   const [formData, setFormData] = useState({ examName: '', courseId: '', description: '', answerMode: 'student' });
   const [questions, setQuestions] = useState([]);
+  const [timing, setTiming] = useState(UNTIMED);
   const [showQuestionForm, setShowQuestionForm] = useState(false);
   const [editingQuestionIdx, setEditingQuestionIdx] = useState(null);
   const [canAutoMark, setCanAutoMark] = useState(false);
@@ -20,11 +31,23 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
         answerMode: exam.answerMode || 'student'
       });
       setQuestions(exam.questions || []);
+      setTiming(examTiming(exam));
     } else {
       setFormData({ examName: '', courseId: '', description: '', answerMode: 'student' });
       setQuestions([]);
+      setTiming(UNTIMED);
     }
   }, [exam]);
+
+  const isTimed = formData.answerMode === 'student' && timing.mode !== 'none';
+  const totalSeconds = !isTimed ? 0 : questions.reduce(
+    (sum, q) => sum + (timing.mode === 'each' ? (isQuestionSeconds(q.timeLimitSeconds) ? q.timeLimitSeconds : 0) : timing.secondsPerQuestion || 0),
+    0
+  );
+
+  const setQuestionTime = (idx, seconds) => {
+    setQuestions(prev => prev.map((q, i) => (i === idx ? { ...q, timeLimitSeconds: seconds } : q)));
+  };
 
   useEffect(() => {
     const allMultipleChoice = questions.length > 0 && questions.every(q => q.type === 'multipleChoice');
@@ -65,12 +88,22 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
     e && e.preventDefault && e.preventDefault();
     if (!formData.examName || !formData.courseId) return toast.error('Please fill required fields');
     if (questions.length === 0) return toast.error('Add at least one question');
+    if (isTimed && timing.mode === 'all' && !isQuestionSeconds(timing.secondsPerQuestion)) {
+      return toast.error('Set a time per question between 10 seconds and 60 minutes');
+    }
+    if (isTimed && timing.mode === 'each') {
+      const missing = questions.findIndex(q => !isQuestionSeconds(q.timeLimitSeconds));
+      if (missing >= 0) return toast.error(`Set a time between 10 seconds and 60 minutes for question ${missing + 1}`);
+    }
 
     const submitData = {
       examName: formData.examName,
       courseId: formData.courseId,
       description: formData.description,
       answerMode: formData.answerMode,
+      timing: isTimed
+        ? (timing.mode === 'all' ? { mode: 'all', secondsPerQuestion: timing.secondsPerQuestion } : { mode: 'each' })
+        : { mode: 'none' },
       questions
     };
 
@@ -111,6 +144,47 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
               Tutor-answer exams show read-only inputs to students and allow tutors to enter remarks and marks.
             </p>
           </div>
+          {formData.answerMode === 'student' && (
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Timer</label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {TIMING_OPTIONS.map(option => (
+                  <label
+                    key={option.mode}
+                    className={`flex gap-2 p-3 border-2 rounded cursor-pointer ${timing.mode === option.mode ? 'border-orange-500 bg-orange-50' : 'border-gray-300'}`}
+                  >
+                    <input
+                      type="radio"
+                      name="timingMode"
+                      checked={timing.mode === option.mode}
+                      onChange={() => setTiming(prev => ({ ...prev, mode: option.mode }))}
+                      className="mt-1"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium">{option.label}</span>
+                      <span className="block text-xs text-gray-500">{option.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {timing.mode === 'all' && (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="text-sm text-gray-700">Time per question</span>
+                  <DurationInput
+                    key={exam?._id || "new"}
+                    value={timing.secondsPerQuestion}
+                    onChange={seconds => setTiming(prev => ({ ...prev, secondsPerQuestion: seconds }))}
+                  />
+                </div>
+              )}
+              {isTimed && (
+                <p className="text-xs text-gray-500 mt-2">
+                  {"Students see one question at a time. When a question's time runs out, the next one opens and they can't go back. "}
+                  The exam submits itself after the last question.
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-6 border-t border-gray-300 pt-4">
@@ -118,6 +192,9 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
             <div>
               <h4 className="font-semibold">Questions</h4>
               <p className="text-sm text-gray-600">Total Marks: {questions.reduce((s, q) => s + (q.marks || 0), 0)}</p>
+              {isTimed && questions.length > 0 && (
+                <p className="text-sm text-gray-600">Total Time: {formatSeconds(totalSeconds)}</p>
+              )}
             </div>
             <div className="flex items-center gap-3">
               <AutoMarkIndicator canAutoMark={canAutoMark} />
@@ -133,6 +210,16 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
                     <div>
                       <div className="font-medium">Q{idx+1}. {question.question}</div>
                       <div className="text-sm text-gray-600">Type: <span className="font-semibold bg-blue-50 text-blue-700 px-2 rounded-full ">{question.type}</span> — {question.marks} mks</div>
+                      {isTimed && timing.mode === 'each' && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-700">
+                          <span>Time for this question</span>
+                          <DurationInput
+                            key={question.questionId}
+                            value={question.timeLimitSeconds ?? null}
+                            onChange={seconds => setQuestionTime(idx, seconds)}
+                          />
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => handleEditQuestion(idx)} className="px-3 py-1 bg-blue-500 text-white rounded">Edit</button>
@@ -148,7 +235,7 @@ export default function ExamForm({ exam, courses, onSave, isSubmitting }) {
         </div>
 
         <div className="mt-4 flex justify-end gap-3">
-          <button type="button" onClick={() => { setFormData({ examName: '', courseId: '', description: '' }); setQuestions([]); }} className="px-4 py-2 border border-gray-300 rounded cursor-pointer">Cancel</button>
+          <button type="button" onClick={() => { setFormData({ examName: '', courseId: '', description: '', answerMode: 'student' }); setQuestions([]); setTiming(UNTIMED); }} className="px-4 py-2 border border-gray-300 rounded cursor-pointer">Cancel</button>
           <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-orange-600 text-white rounded cursor-pointer">{isSubmitting ? 'Saving...' : (exam ? 'Update Exam' : 'Create Exam')}</button>
         </div>
       </form>
