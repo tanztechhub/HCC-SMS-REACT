@@ -13,8 +13,10 @@ export default function StudentExams() {
   const [totalAverage, setTotalAverage] = useState(0);
   const [totalCourseWeight, setTotalCourseWeight] = useState(0);
   const [passMark, setPassMark] = useState(0);
-  // Issued automatically once every exam has a passing result.
+  // Issued automatically once every exam has a passing result and fees are paid.
   const [certificate, setCertificate] = useState(null);
+  // Passed, but not yet issued: what is left to clear (e.g. a fee balance).
+  const [outstanding, setOutstanding] = useState([]);
   const [certificatePdf, setCertificatePdf] = useState(null); // blob: URL of the PDF
   const [viewingCertificate, setViewingCertificate] = useState(false);
 
@@ -73,6 +75,7 @@ export default function StudentExams() {
         .then(async (result) => {
           const issued = result.success ? result.data : null;
           setCertificate(issued);
+          setOutstanding(result.success && Array.isArray(result.outstanding) ? result.outstanding : []);
           if (!issued?.hasCertificate) return;
           const pdfResponse = await fetch(`${certificateUrl}/pdf`, { headers: authHeaders });
           if (pdfResponse.ok) setCertificatePdf(URL.createObjectURL(await pdfResponse.blob()));
@@ -415,6 +418,27 @@ export default function StudentExams() {
                             ))}
                         </ul>
                       </div>
+                    </div>
+                  ) : outstanding.length > 0 ? (
+                    <div className="text-center py-4">
+                      <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-left">
+                        <div className="flex">
+                          <div className="flex-shrink-0">
+                            <Clock className="h-5 w-5 text-yellow-400" />
+                          </div>
+                          <div className="ml-3">
+                            <p className="text-sm text-yellow-700 font-semibold">
+                              Congratulations! You've passed all exams. Your certificate will be issued once the following is cleared:
+                            </p>
+                            <ul className="mt-2 list-disc list-inside text-sm text-yellow-700">
+                              {outstanding.map(item => <li key={item}>{item}</li>)}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-gray-600 text-sm mt-4">
+                        Please contact the administration office if you have already paid.
+                      </p>
                     </div>
                   ) : (
                     <div className="text-center py-4">

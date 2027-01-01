@@ -276,7 +276,8 @@ function ProfileDrawer({ id, onClose, onChanged }) {
 
   if (!profile || !form) return <Modal title="Loading…" onClose={onClose} wide><div className="hcc-reg-loading"><span className="hcc-reg-spinner" /></div></Modal>
 
-  const pending = profile.credentials.filter(item => item.status === "pending")
+  // Held back for unpaid fees or library items: issued automatically, not verified by hand.
+  const pending = profile.credentials.filter(item => item.status === "pending" && !item.withheldReason)
 
   return (
     <Modal title={`${profile.firstName} ${profile.lastName} · ${profile.profileNumber}`} onClose={onClose} wide>
@@ -299,7 +300,7 @@ function ProfileDrawer({ id, onClose, onChanged }) {
               <div className="hcc-reg-credential-main">
               <div className="hcc-reg-credential-head">
                 <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                  {credential.status === "pending" && (
+                  {credential.status === "pending" && !credential.withheldReason && (
                     <input type="checkbox" aria-label={`Select ${credential.qualification}`} style={{ marginTop: 4, accentColor: "#cc4400" }} checked={selected.includes(credential._id)}
                       onChange={event => setSelected(current => event.target.checked ? [...current, credential._id] : current.filter(value => value !== credential._id))} />
                   )}
@@ -321,9 +322,10 @@ function ProfileDrawer({ id, onClose, onChanged }) {
                 <span>Awarded {formatDate(credential.awardedOn)}</span>
                 {credential.verifiedAt && credential.status === "verified" && <span>Verified {formatDate(credential.verifiedAt)} by {credential.verifiedBy}</span>}
                 {credential.status === "revoked" && <span>Revoked: {credential.revokedReason}</span>}
+                {credential.withheldReason && <span style={{ color: "#92400e" }}>Held back: {credential.withheldReason} Issued automatically once cleared.</span>}
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {credential.status !== "verified" && <button className="hcc-reg-btn" style={{ minHeight: 32 }} onClick={() => act(() => registryApi.post(`/admin/credentials/${credential._id}/verify`, {}, "admin"))}><ShieldCheck size={14} />{credential.status === "revoked" ? "Reinstate" : "Verify"}</button>}
+                {credential.status !== "verified" && !credential.withheldReason && <button className="hcc-reg-btn" style={{ minHeight: 32 }} onClick={() => act(() => registryApi.post(`/admin/credentials/${credential._id}/verify`, {}, "admin"))}><ShieldCheck size={14} />{credential.status === "revoked" ? "Reinstate" : "Verify"}</button>}
                 {credential.status === "verified" && <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => revoke(credential)}><Ban size={14} />Revoke</button>}
                 <button className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} onClick={() => setEditing({
                   _id: credential._id, qualification: credential.qualification, admissionNumber: credential.admissionNumber || "",
