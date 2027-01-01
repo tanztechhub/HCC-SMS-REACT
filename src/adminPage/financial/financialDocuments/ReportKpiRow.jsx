@@ -47,8 +47,10 @@ export default function ReportKpiRow({ report }) {
             <StatCard
                 icon={<AlertCircle className="h-4 w-4" />}
                 label="Outstanding Fees"
-                value={formatCurrency(revenue.totalPending)}
-                subValue="Across all active students"
+                value={formatCurrency(revenue.totalPending + (revenue.chargesOutstanding || 0))}
+                subValue={revenue.chargesOutstanding > 0
+                    ? `Course fees ${formatCurrency(revenue.totalPending)} + extra charges ${formatCurrency(revenue.chargesOutstanding)}`
+                    : "Across all active students"}
                 gradient="from-amber-500 to-amber-600"
             />
         </div>

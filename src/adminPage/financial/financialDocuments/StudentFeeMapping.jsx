@@ -35,15 +35,21 @@ const StudentRow = ({ student }) => {
                         <p className="text-gray-400">Fee / Paid</p>
                         <p className="text-gray-700">{formatCurrency(student.courseFee)} / {formatCurrency(student.upfrontFee)}</p>
                     </div>
+                    {student.chargesOwed > 0 && (
+                        <div className="text-right hidden sm:block">
+                            <p className="text-gray-400">Charges</p>
+                            <p className="text-yellow-700">{formatCurrency(student.chargesOwed)}</p>
+                        </div>
+                    )}
                     <span
-                        className={`px-2 py-1 rounded-full font-medium ${student.balance === 0
-                                ? "bg-orange-100 text-orange-800"
-                                : student.balance > 0
-                                    ? "bg-yellow-100 text-yellow-800"
+                        className={`px-2 py-1 rounded-full font-medium ${student.owed > 0
+                                ? "bg-yellow-100 text-yellow-800"
+                                : student.balance === 0
+                                    ? "bg-orange-100 text-orange-800"
                                     : "bg-orange-100 text-orange-800"
                             }`}
                     >
-                        {student.balance === 0 ? "Settled" : formatCurrency(Math.abs(student.balance))}
+                        {student.owed > 0 ? formatCurrency(student.owed) : student.balance === 0 ? "Settled" : formatCurrency(Math.abs(student.balance))}
                     </span>
                     <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${expanded ? "rotate-180" : ""}`} />
                 </div>
@@ -51,6 +57,21 @@ const StudentRow = ({ student }) => {
 
             {expanded && (
                 <div className="border-t border-gray-200 bg-gray-50 p-3">
+                    {student.extraCharges?.length > 0 && (
+                        <div className="mb-3">
+                            <h4 className="text-xs font-semibold text-gray-600 mb-2">Extra Charges</h4>
+                            <div className="space-y-1.5">
+                                {student.extraCharges.map((charge) => (
+                                    <div key={charge._id} className="rounded-md border border-gray-200 bg-white p-2 text-xs flex flex-wrap justify-between gap-2">
+                                        <span className="text-gray-700">{charge.name}{charge.note ? ` · ${charge.note}` : ""}</span>
+                                        <span className={charge.status === "outstanding" ? "font-semibold text-yellow-700" : "text-gray-500"}>
+                                            {formatCurrency(charge.amount)} · {charge.status === "outstanding" ? "unpaid" : charge.status}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     <h4 className="text-xs font-semibold text-gray-600 mb-2">Fee Payment History</h4>
                     {student.feeUpdates.length === 0 ? (
                         <p className="text-xs text-gray-500">No fee updates recorded yet.</p>
@@ -80,7 +101,8 @@ const StudentRow = ({ student }) => {
 
 const GroupCard = ({ title, icon, students, total, color, emptyText }) => {
     const [expanded, setExpanded] = useState(true)
-    const sum = students.reduce((s, st) => s + Math.abs(st.balance), 0)
+    // Owing groups add up what is owed (course balance plus extra charges); overpaid adds up the excess.
+    const sum = students.reduce((s, st) => s + (st.owed > 0 ? st.owed : Math.abs(st.balance)), 0)
     const c = COLOR_STYLES[color]
 
     return (
@@ -125,7 +147,7 @@ export default function StudentFeeMapping({ students }) {
                 <p className="text-xs text-gray-400">Current snapshot across all {counts.total} active students</p>
             </div>
             <p className="text-xs text-gray-400 mb-3">
-                Grouped by current balance — complete (fully paid), pending (still owing), and conflict (overpaid).
+                Grouped by current balance — complete (fully paid), pending (still owing course fees or extra charges), and conflict (overpaid).
             </p>
 
             <div className="space-y-2">

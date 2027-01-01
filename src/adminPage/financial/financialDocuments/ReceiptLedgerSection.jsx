@@ -82,6 +82,9 @@ export default function ReceiptLedgerSection({ receiptLedger }) {
                                                     >
                                                         {isCreditNote ? "Credit Note" : "Receipt"}
                                                     </span>
+                                                    {r.isCharge && (
+                                                        <span className="ml-1 px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800" title={r.note}>Extra charge</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-2 whitespace-nowrap text-gray-700">
                                                     {r.name} <span className="text-gray-400">({r.admnNumber})</span>

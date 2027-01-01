@@ -4,7 +4,7 @@ const formatCurrency = (amount) =>
     new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES" }).format(amount || 0)
 
 export default function RevenueSection({ revenue }) {
-    const { totalFee, totalCollected, totalPending, collectedInPeriod, receiptCount, creditNoteCount, alumniIncluded } = revenue
+    const { totalFee, totalCollected, totalPending, collectedInPeriod, receiptCount, creditNoteCount, alumniIncluded, chargesCollectedInPeriod, feesCollectedInPeriod, chargesOutstanding } = revenue
     const percentCollected = totalFee > 0 ? Math.min(100, Math.round((totalCollected / totalFee) * 100)) : 0
 
     return (
@@ -28,6 +28,9 @@ export default function RevenueSection({ revenue }) {
                 <div className="rounded-md border border-gray-200 px-4 py-3">
                     <p className="text-xs text-gray-500">Total Pending</p>
                     <p className="text-lg font-bold text-amber-600">{formatCurrency(totalPending)}</p>
+                    {chargesOutstanding > 0 && (
+                        <p className="text-xs text-gray-400 mt-0.5">+ {formatCurrency(chargesOutstanding)} extra charges</p>
+                    )}
                 </div>
                 <div className="rounded-md border-2 border-orange-200 bg-orange-50 px-4 py-3">
                     <p className="text-xs text-gray-500">Collected This Period</p>
@@ -36,6 +39,11 @@ export default function RevenueSection({ revenue }) {
                         {receiptCount} receipt{receiptCount === 1 ? "" : "s"}
                         {creditNoteCount > 0 && ` · net of ${creditNoteCount} credit note${creditNoteCount === 1 ? "" : "s"}`}
                     </p>
+                    {chargesCollectedInPeriod > 0 && (
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            Course fees {formatCurrency(feesCollectedInPeriod)} · extra charges {formatCurrency(chargesCollectedInPeriod)}
+                        </p>
+                    )}
                 </div>
             </div>
 

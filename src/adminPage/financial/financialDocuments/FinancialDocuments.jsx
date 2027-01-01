@@ -7,6 +7,7 @@ import ReportSkeleton from "./ReportSkeleton"
 import ReportKpiRow from "./ReportKpiRow"
 import RevenueSection from "./RevenueSection"
 import ReceiptLedgerSection from "./ReceiptLedgerSection"
+import ExtraChargesSection from "./ExtraChargesSection"
 import ExpensesSection from "./ExpensesSection"
 import OverdueBillsCard from "./OverdueBillsCard"
 import InvoicesInfoCard from "./InvoicesInfoCard"
@@ -124,6 +125,7 @@ export default function FinancialDocuments() {
                     <ReportKpiRow report={report} />
                     <RevenueSection revenue={report.revenue} />
                     <ReceiptLedgerSection receiptLedger={report.receiptLedger} />
+                    <ExtraChargesSection charges={report.charges} />
                     <ExpensesSection expenses={report.expenses} />
                     <OverdueBillsCard overdueBills={report.expenses.overdueBills} />
                     <InvoicesInfoCard invoices={report.invoices} />

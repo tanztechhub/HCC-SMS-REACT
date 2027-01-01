@@ -65,6 +65,7 @@ const AlumnusRow = ({ alumnus }) => {
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <span className={`font-bold ${isCreditNote ? "text-red-600" : "text-orange-600"}`}>
                                                 {isCreditNote ? "CREDIT NOTE" : "RECEIPT"} &middot; {doc.receiptNumber}
+                                                {doc.isCharge && <span className="ml-1 font-medium text-yellow-700">· {doc.note || "Extra charge"}</span>}
                                             </span>
                                             <span className="text-gray-400">{formatDate(doc.date)}</span>
                                         </div>
