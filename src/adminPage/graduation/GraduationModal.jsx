@@ -20,8 +20,12 @@ const GraduationModal = ({ student, isOpen, onClose, onGraduate, isLoading }) =>
   // Check accrued fees
   const hasAccruedFees = student.borrowedBooks?.some(book => book.accruedFee > 0) || false;
 
+  // Extra charges (e.g. breakages) must be paid or waived
+  const unpaidCharges = (student.extraCharges || []).filter(charge => charge.status === "outstanding");
+  const hasUnpaidCharges = unpaidCharges.length > 0;
+
   // Can graduate?
-  const canGraduate = !hasFeeConflict && !missingGrades && !hasUnreturnedBooks && !hasAccruedFees;
+  const canGraduate = !hasFeeConflict && !missingGrades && !hasUnreturnedBooks && !hasAccruedFees && !hasUnpaidCharges;
 
   // Helper function to safely get a book ID
   const getBookId = (book) => {
@@ -93,6 +97,27 @@ const GraduationModal = ({ student, isOpen, onClose, onGraduate, isLoading }) =>
               </div>
             </div>
           </div>
+
+          {/* Extra charges */}
+          {(student.extraCharges || []).length > 0 && (
+            <div className="border border-gray-400 rounded-lg overflow-hidden">
+              <div className="bg-gray-100 px-4 py-2 font-semibold">Extra Charges</div>
+              <div className={`p-4 ${hasUnpaidCharges ? "bg-red-50" : "bg-green-50"}`}>
+                {hasUnpaidCharges ? (
+                  <ul className="space-y-1 text-sm">
+                    {unpaidCharges.map(charge => (
+                      <li key={charge._id} className="flex justify-between text-red-700">
+                        <span>{charge.name}</span>
+                        <span className="font-semibold">{charge.amount.toLocaleString()} Ksh unpaid</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-green-700 flex items-center gap-2"><Check size={18} />All extra charges paid or waived</p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Grades */}
           <div className="border border-gray-400 rounded-lg overflow-hidden">
@@ -225,6 +250,7 @@ const GraduationModal = ({ student, isOpen, onClose, onGraduate, isLoading }) =>
                 {missingGrades && <li>Missing academic grades</li>}
                 {hasUnreturnedBooks && <li>Unreturned library books</li>}
                 {hasAccruedFees && <li>Unpaid library fees</li>}
+                {hasUnpaidCharges && <li>Unpaid extra charges</li>}
               </ul>
             </div>
           </div>

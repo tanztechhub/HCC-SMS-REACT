@@ -4,6 +4,7 @@ import { useState } from "react"
 import { toast } from "react-hot-toast"
 import { ChevronDown, Loader2 } from "lucide-react"
 import ReceiptViewModal from "../receipts/ReceiptViewModal"
+import StudentCharges, { outstandingChargesTotal } from "./StudentCharges"
 
 const formatCurrency = (amount) =>
     new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES" }).format(amount || 0)
@@ -13,7 +14,7 @@ const formatDateTime = (date) => {
     return new Date(date).toLocaleString()
 }
 
-export default function StudentFeeRow({ student, onUpdate }) {
+export default function StudentFeeRow({ student, onUpdate, onStudentChange }) {
     const [expanded, setExpanded] = useState(false)
     const [changeType, setChangeType] = useState("increase")
     const [paymentMethod, setPaymentMethod] = useState("M-PESA")
@@ -27,7 +28,9 @@ export default function StudentFeeRow({ student, onUpdate }) {
     const totalFee = student.courseFee
     const paidAmount = student.upfrontFee || 0
     const balance = totalFee - paidAmount
-    const status = balance <= 0 ? "Paid" : "Pending"
+    // Extra charges are owed on top of the course balance; an overpaid course fee does not cover them.
+    const chargesOwed = outstandingChargesTotal(student)
+    const status = balance <= 0 && chargesOwed === 0 ? "Paid" : "Pending"
 
     const feeUpdates = [...(student.feeUpdates || [])].sort(
         (a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime()
@@ -108,6 +111,12 @@ export default function StudentFeeRow({ student, onUpdate }) {
                             {balance < 0 && " (over)"}
                         </p>
                     </div>
+                    {chargesOwed > 0 && (
+                        <div className="text-right">
+                            <p className="text-xs text-gray-400">Charges</p>
+                            <p className="text-yellow-700">{formatCurrency(chargesOwed)}</p>
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex items-center gap-3 flex-shrink-0">
@@ -174,6 +183,8 @@ export default function StudentFeeRow({ student, onUpdate }) {
                             <p className="text-xs text-gray-500">No fee updates recorded yet.</p>
                         )}
                     </div>
+
+                    <StudentCharges student={student} onStudentChange={onStudentChange} />
 
                     <form onSubmit={handleSubmit} className="border-t border-gray-200 pt-3">
                         <h4 className="text-sm font-semibold text-gray-700 mb-2">Update Fee</h4>

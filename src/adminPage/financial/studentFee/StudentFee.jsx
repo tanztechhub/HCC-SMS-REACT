@@ -208,7 +208,7 @@ export default function StudentFee() {
                         <p className="text-center text-sm text-gray-500 py-6">No students found matching your filters</p>
                     ) : (
                         filteredStudents.map((student) => (
-                            <StudentFeeRow key={student._id} student={student} onUpdate={handleFeeUpdate} />
+                            <StudentFeeRow key={student._id} student={student} onUpdate={handleFeeUpdate} onStudentChange={applyStudentUpdate} />
                         ))
                     )}
                 </div>

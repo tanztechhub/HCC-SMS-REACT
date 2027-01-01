@@ -133,6 +133,9 @@ export default function Dashboard() {
 
     const feeProgress = (student.upfrontFee / student.courseFee) * 100
     const isEligible = student.upfrontFee >= student.courseFee - 500
+    // Extra charges (e.g. a breakage), owed on top of the course fee.
+    const extraCharges = student.extraCharges || []
+    const chargesOwed = extraCharges.filter(charge => charge.status === "outstanding").reduce((sum, charge) => sum + charge.amount, 0)
     const upcomingEvents = getUpcomingEvents()
     const attendedCount = student.attendance.attended.length
     const absentCount = student.attendance.absent.length
@@ -348,6 +351,26 @@ export default function Dashboard() {
                                         <span>Paid: {formatCurrency(student.upfrontFee)}</span>
                                         <span>Balance: {formatCurrency(student.courseFee - student.upfrontFee)}</span>
                                     </div>
+                                    {extraCharges.length > 0 && (
+                                        <div className="border-t border-gray-100 pt-3">
+                                            <p className="text-sm font-semibold mb-2">Extra Charges</p>
+                                            <ul className="space-y-1 text-sm">
+                                                {extraCharges.map(charge => (
+                                                    <li key={charge._id} className="flex justify-between gap-2">
+                                                        <span className="text-gray-700">{charge.name}</span>
+                                                        <span className={charge.status === "outstanding" ? "text-red-600 font-medium" : "text-gray-500"}>
+                                                            {formatCurrency(charge.amount)} · {charge.status === "outstanding" ? "unpaid" : charge.status}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            {chargesOwed > 0 && (
+                                                <p className="mt-2 text-sm text-red-700">
+                                                    You owe {formatCurrency(chargesOwed)} in extra charges. These must be cleared before you can graduate or receive your certificate.
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                     <div className={`mt-4 p-4 rounded-lg ${isEligible ? "bg-orange-50" : "bg-red-50"}`}>
                                         <div className="flex items-center">
                                             <svg
