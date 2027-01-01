@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
-import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award, Eye, Download } from "lucide-react"
+import { Search, RefreshCw, Plus, X, ShieldCheck, Ban, Trash2, KeyRound, Copy, ExternalLink, Pencil, Award, Eye, Download, GitMerge } from "lucide-react"
 import { StatusBadge } from "../../registryPages/RegistryLayout"
 import { registryApi, formatDate, toDateInput, locationLabel } from "../../registryPages/registryApi"
 import PdfViewer, { PdfPreview } from "../../components/PdfViewer"
@@ -364,6 +364,13 @@ function ProfileDrawer({ id, onClose, onChanged }) {
           )}
         </section>
 
+        <MergeDuplicates profile={profile} onMerge={(other) => {
+          const name = `${other.firstName} ${other.lastName} (${other.profileNumber})`
+          if (window.confirm(`Merge ${name} into ${profile.firstName} ${profile.lastName}? Their qualifications, admission numbers and school records move to this profile and ${name} is deleted. Certificate IDs do not change, so issued certificates keep verifying.`)) {
+            return act(() => registryApi.post(`/admin/profiles/${id}/merge`, { fromId: other._id }, "admin"))
+          }
+        }} />
+
         <form className="hcc-reg-card hcc-reg-card-pad" onSubmit={saveProfile}>
           <h3 className="hcc-reg-section-title">Profile details</h3>
           <div className="hcc-reg-form-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
@@ -400,6 +407,80 @@ function ProfileDrawer({ id, onClose, onChanged }) {
 
 // The certificate generated for one qualification: thumbnail, full-screen view and
 // download. Pending and revoked ones come back watermarked from the server.
+// One person with two or more profiles (e.g. their name or email was written differently on
+// a second course's form): merging puts all their qualifications on one profile.
+function MergeDuplicates({ profile, onMerge }) {
+  const [suggested, setSuggested] = useState(null)
+  const [search, setSearch] = useState("")
+  const [results, setResults] = useState(null)
+  const [merging, setMerging] = useState(null)
+
+  const loadSuggested = useCallback(() => registryApi.get(`/admin/profiles/${profile._id}/duplicates`, "admin")
+    .then(response => setSuggested(response.data)).catch(() => setSuggested([])), [profile._id])
+  // Reload when the profile changes (after a merge its qualifications and numbers change).
+  useEffect(() => { loadSuggested() }, [loadSuggested, profile.updatedAt])
+
+  const runSearch = (event) => {
+    event.preventDefault()
+    if (!search.trim()) return setResults(null)
+    registryApi.get(`/admin/profiles?${new URLSearchParams({ q: search.trim(), limit: 8 })}`, "admin")
+      .then(response => setResults(response.data.filter(item => item._id !== profile._id)))
+      .catch(err => toast.error(err.message))
+  }
+
+  const merge = async (other) => {
+    setMerging(other._id)
+    try {
+      const response = await onMerge(other)
+      if (response) { setResults(null); setSearch("") }
+    } finally {
+      setMerging(null)
+    }
+  }
+
+  const row = (other) => (
+    <div key={other._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderTop: "1px solid #eef0f3", flexWrap: "wrap" }}>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 650 }}>{other.firstName} {other.lastName} <span className="hcc-reg-hint" style={{ fontWeight: 400 }}>· {other.profileNumber}{other.enrolled ? " · current student" : ""}</span></div>
+        <div className="hcc-reg-hint" style={{ fontSize: 12.5 }}>
+          {[other.phoneNumber, other.email, other.nationalId && `ID ${other.nationalId}`, other.admissionNumbers?.join(", ")].filter(Boolean).join(" · ") || "No contact details"}
+        </div>
+        {other.credentials && (
+          <div className="hcc-reg-hint" style={{ fontSize: 12.5 }}>
+            {other.credentials.length ? other.credentials.map(item => `${item.qualification} (${item.credentialId})`).join(" · ") : "No qualifications"}
+          </div>
+        )}
+        {other.reasons?.length > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+            {other.reasons.map(reason => <span key={reason} className="hcc-reg-badge" style={{ background: "#eef0f3", color: "#374151" }}>{reason}</span>)}
+          </div>
+        )}
+      </div>
+      <button type="button" className="hcc-reg-btn is-ghost" style={{ minHeight: 32 }} disabled={Boolean(merging)} onClick={() => merge(other)}>
+        <GitMerge size={14} />{merging === other._id ? "Merging…" : "Merge into this profile"}
+      </button>
+    </div>
+  )
+
+  return (
+    <section className="hcc-reg-card hcc-reg-card-pad">
+      <h3 className="hcc-reg-section-title">Merge a duplicate</h3>
+      <p className="hcc-reg-hint" style={{ fontSize: 13, marginBottom: 10 }}>
+        If this person has another profile (for example from a second course with a different email), merge it here so all their qualifications show on one profile.
+      </p>
+      {suggested === null && <p className="hcc-reg-hint">Looking for possible duplicates…</p>}
+      {suggested?.length === 0 && <p className="hcc-reg-hint">No likely duplicates found.</p>}
+      {suggested?.length > 0 && <div><strong style={{ fontSize: 13 }}>Possible duplicates</strong>{suggested.map(row)}</div>}
+      <form onSubmit={runSearch} style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+        <input style={{ flex: "1 1 220px", minHeight: 36, padding: "8px 10px", border: "1px solid #d6dae1", borderRadius: 8, font: "inherit" }}
+          value={search} onChange={event => setSearch(event.target.value)} placeholder="Find another profile by name, phone, email or admission no." aria-label="Find another profile" />
+        <button className="hcc-reg-btn is-ghost"><Search size={14} />Find</button>
+      </form>
+      {results && (results.length ? <div style={{ marginTop: 6 }}>{results.map(row)}</div> : <p className="hcc-reg-hint" style={{ marginTop: 8 }}>No other profile matches.</p>)}
+    </section>
+  )
+}
+
 function CredentialCertificate({ credential }) {
   const [url, setUrl] = useState(null)
   const [unavailable, setUnavailable] = useState(null)
